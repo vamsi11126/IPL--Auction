@@ -1,22 +1,16 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { TEAMS } from '../../data/teams';
 import { IPL_FRANCHISE_ROSTERS } from '../../data/teamRosters';
-import { formatCrores } from '../../lib/auctionDisplay';
 import {
   ShieldCheck,
   Check,
-  X,
   AlertCircle,
   RotateCcw,
   Save,
   Loader2,
-  Users,
-  Coins,
-  Sparkles,
   Search,
-  Filter,
   Trash2,
-  Plus
+  Plus,
 } from 'lucide-react';
 
 export default function RetentionDesk({
@@ -25,12 +19,10 @@ export default function RetentionDesk({
   currentUserPlayer,
   roomTeams = [],
   saveTeamRetentions,
-  isAdmin
+  isAdmin,
 }) {
   const isMega = (currentAuction?.auctionType || 'mega') === 'mega';
-  const isMini = currentAuction?.auctionType === 'mini';
 
-  // Default to user's team, or first available franchise
   const [selectedTeamId, setSelectedTeamId] = useState(() => {
     return currentUserPlayer?.team || 'MI';
   });
@@ -42,43 +34,39 @@ export default function RetentionDesk({
   }, [currentUserPlayer?.team]);
 
   const activeTeamInfo = useMemo(() => {
-    return TEAMS.find(t => t.id === selectedTeamId) || TEAMS[0];
+    return TEAMS.find((t) => t.id === selectedTeamId) || TEAMS[0];
   }, [selectedTeamId]);
 
   const activeTeamDoc = useMemo(() => {
-    return roomTeams.find(t => t.teamId === selectedTeamId);
+    return roomTeams.find((t) => t.teamId === selectedTeamId);
   }, [roomTeams, selectedTeamId]);
 
   const isBotTeam = activeTeamDoc?.userId?.startsWith('bot_') || activeTeamDoc?.isBot;
 
-  // Full roster of the franchise
   const franchiseRoster = useMemo(() => {
     return IPL_FRANCHISE_ROSTERS[selectedTeamId] || [];
   }, [selectedTeamId]);
 
-  // Retention selection state:
-  // For human managers, start with empty selection (no pre-populated data)
-  // unless the manager has explicitly chosen and saved retentions.
   const [retainedSet, setRetainedSet] = useState(() => {
     if (activeTeamDoc?.retainedIds && Array.isArray(activeTeamDoc.retainedIds)) {
       return new Set(activeTeamDoc.retainedIds);
     }
     if (isBotTeam) {
-      const def = franchiseRoster.filter(p => p.defaultRetained).map(p => p.id);
+      const def = franchiseRoster.filter((p) => p.defaultRetained).map((p) => p.id);
       return new Set(def);
     }
     return new Set();
   });
 
-  // Sync when team changes or activeTeamDoc changes
   useEffect(() => {
     if (activeTeamDoc?.retainedIds && Array.isArray(activeTeamDoc.retainedIds)) {
       setRetainedSet(new Set(activeTeamDoc.retainedIds));
     } else if (isBotTeam) {
-      const def = (IPL_FRANCHISE_ROSTERS[selectedTeamId] || []).filter(p => p.defaultRetained).map(p => p.id);
+      const def = (IPL_FRANCHISE_ROSTERS[selectedTeamId] || [])
+        .filter((p) => p.defaultRetained)
+        .map((p) => p.id);
       setRetainedSet(new Set(def));
     } else {
-      // Human manager starts clean - user retains on their own choice!
       setRetainedSet(new Set());
     }
   }, [selectedTeamId, activeTeamDoc?.retainedIds, isBotTeam]);
@@ -89,9 +77,8 @@ export default function RetentionDesk({
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Calculations
   const retainedList = useMemo(() => {
-    return franchiseRoster.filter(p => retainedSet.has(p.id));
+    return franchiseRoster.filter((p) => retainedSet.has(p.id));
   }, [franchiseRoster, retainedSet]);
 
   const totalDeduction = useMemo(() => {
@@ -114,7 +101,7 @@ export default function RetentionDesk({
 
   const togglePlayerRetention = async (player) => {
     if (!canEdit) {
-      setErrorMsg("Only the manager of this franchise (or the room host) can modify retentions.");
+      setErrorMsg('Only the manager of this franchise (or the room host) can modify retentions.');
       setTimeout(() => setErrorMsg(''), 3500);
       return;
     }
@@ -124,7 +111,7 @@ export default function RetentionDesk({
       next.delete(player.id);
     } else {
       if (isMega && next.size >= 6) {
-        setErrorMsg("Mega Auction rules allow a maximum of 6 retentions per franchise.");
+        setErrorMsg('Mega Auction rules allow a maximum of 6 retentions per franchise.');
         setTimeout(() => setErrorMsg(''), 3500);
         return;
       }
@@ -133,7 +120,6 @@ export default function RetentionDesk({
     setRetainedSet(next);
     setSaveSuccess(false);
 
-    // Auto-save the user's choice to room state
     if (saveTeamRetentions) {
       try {
         await saveTeamRetentions(roomId, selectedTeamId, Array.from(next));
@@ -166,24 +152,28 @@ export default function RetentionDesk({
     if (saveTeamRetentions) {
       try {
         await saveTeamRetentions(roomId, selectedTeamId, []);
-      } catch (e) {}
+      } catch {
+        // non-fatal
+      }
     }
   };
 
   const handleLoadOfficialRetentions = async () => {
-    const def = franchiseRoster.filter(p => p.defaultRetained).map(p => p.id);
+    const def = franchiseRoster.filter((p) => p.defaultRetained).map((p) => p.id);
     const next = new Set(def);
     setRetainedSet(next);
     setSaveSuccess(false);
     if (saveTeamRetentions) {
       try {
         await saveTeamRetentions(roomId, selectedTeamId, def);
-      } catch (e) {}
+      } catch {
+        // non-fatal
+      }
     }
   };
 
   const filteredRoster = useMemo(() => {
-    return franchiseRoster.filter(p => {
+    return franchiseRoster.filter((p) => {
       const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase());
       const matchesRole = roleFilter === 'All' || p.role === roleFilter;
       return matchesSearch && matchesRole;
@@ -192,15 +182,12 @@ export default function RetentionDesk({
 
   return (
     <div className="space-y-4">
-      {/* Franchise Selector Strip */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">
-            Select Franchise Roster
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Franchise Roster
           </span>
-          <span className="text-[10px] text-orange-400 font-bold uppercase tracking-wider">
-            {activeTeamInfo.name}
-          </span>
+          <span className="text-xs font-semibold text-[#F5C451]">{activeTeamInfo.name}</span>
         </div>
         <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
           {TEAMS.map((t) => {
@@ -213,18 +200,21 @@ export default function RetentionDesk({
                 onClick={() => setSelectedTeamId(t.id)}
                 className={`p-1.5 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer relative ${
                   isSelected
-                    ? 'bg-orange-500/20 border-orange-500 shadow-[0_0_12px_rgba(255,85,0,0.3)] scale-105'
-                    : 'bg-white/[0.02] border-white/5 hover:bg-white/[0.06] hover:border-white/10'
+                    ? 'bg-[#101A33] border-[#D4AF37]'
+                    : 'bg-[#060B19]/60 border-white/[0.06] hover:border-white/20'
                 }`}
               >
                 <div className="w-7 h-7 rounded-lg bg-white/5 p-1 flex items-center justify-center mb-0.5">
                   <img src={t.logo} alt={t.name} className="w-full h-full object-contain" />
                 </div>
-                <span className="text-[9px] font-black uppercase text-white truncate max-w-full">
+                <span className="text-[10px] font-bold text-white truncate max-w-full">
                   {t.id}
                 </span>
                 {isMine && (
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-black shadow" title="Your Franchise" />
+                  <span
+                    className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#0B1224]"
+                    title="Your Franchise"
+                  />
                 )}
               </button>
             );
@@ -232,25 +222,28 @@ export default function RetentionDesk({
         </div>
       </div>
 
-      {/* Rules Banner */}
-      <div className="p-3.5 rounded-2xl bg-gradient-to-r from-white/[0.04] to-transparent border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0 mt-0.5">
-            <ShieldCheck size={18} />
+      <div className="p-4 rounded-xl bg-[#060B19]/70 border border-white/[0.07] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center text-[#F5C451] shrink-0 mt-0.5">
+            <ShieldCheck size={16} />
           </div>
           <div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-2">
-              <span>{isMega ? 'Mega Auction Retention Choice' : 'Mini Auction Squad Releases'}</span>
+            <h4 className="text-xs font-bold text-white flex items-center gap-2">
+              <span>{isMega ? 'Mega Auction Retentions' : 'Mini Auction Releases'}</span>
               {canEdit ? (
-                <span className="text-[8px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.2 rounded font-black">YOUR CHOICE</span>
+                <span className="text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 px-2 py-0.5 rounded-full font-semibold">
+                  Editable
+                </span>
               ) : (
-                <span className="text-[8px] bg-white/10 text-gray-400 px-1.5 py-0.2 rounded font-black">VIEW ONLY</span>
+                <span className="text-[10px] bg-white/5 text-slate-400 px-2 py-0.5 rounded-full font-semibold">
+                  View Only
+                </span>
               )}
             </h4>
-            <p className="text-[10px] text-gray-400 mt-0.5 leading-relaxed">
+            <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
               {isMega
-                ? 'You can choose to retain up to 6 players from your roster on your own choice. Retained players stay in your squad, while all other players are released into the open auction pool. Retention prices deduct from your ₹120.0 Cr purse.'
-                : 'Select which players to release from your squad into the auction pool. Kept players stay in your squad and are deducted from ₹120.0 Cr.'}
+                ? 'Retain up to 6 players. Unselected players enter the open auction pool.'
+                : 'Select players to keep. Released players enter the open auction pool.'}
             </p>
           </div>
         </div>
@@ -260,29 +253,27 @@ export default function RetentionDesk({
             <button
               type="button"
               onClick={handleClearAll}
-              className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[9px] font-black uppercase text-gray-400 hover:text-red-400 transition-all flex items-center gap-1 cursor-pointer"
-              title="Clear all retentions"
+              className="px-2.5 py-1.5 rounded-lg bg-[#101A33] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-red-400 transition-colors flex items-center gap-1 cursor-pointer"
             >
-              <Trash2 size={11} />
+              <Trash2 size={12} />
               <span>Clear</span>
             </button>
             <button
               type="button"
               onClick={handleLoadOfficialRetentions}
-              className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[9px] font-black uppercase text-gray-400 hover:text-white transition-all flex items-center gap-1 cursor-pointer"
-              title="Load official IPL retentions"
+              className="px-2.5 py-1.5 rounded-lg bg-[#101A33] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
             >
-              <RotateCcw size={11} />
-              <span>Load Real IPL</span>
+              <RotateCcw size={12} />
+              <span>Official</span>
             </button>
             <button
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 saveSuccess
-                  ? 'bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.4)]'
-                  : 'bg-gradient-to-r from-[#ff5500] to-[#ff7722] text-white hover:brightness-110 shadow-[0_0_15px_rgba(255,85,0,0.3)]'
+                  ? 'bg-emerald-500 text-[#060B19]'
+                  : 'bg-[#D4AF37] hover:bg-[#F5C451] text-[#060B19]'
               }`}
             >
               {isSaving ? (
@@ -292,81 +283,66 @@ export default function RetentionDesk({
               ) : (
                 <Save size={12} />
               )}
-              <span>{isSaving ? 'Saving...' : saveSuccess ? 'Saved!' : 'Save Choices'}</span>
+              <span>{isSaving ? 'Saving...' : saveSuccess ? 'Saved' : 'Save'}</span>
             </button>
           </div>
         )}
       </div>
 
       {errorMsg && (
-        <div className="p-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-[10px] font-bold flex items-center gap-2">
+        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-xs font-medium flex items-center gap-2">
           <AlertCircle size={14} className="shrink-0 text-red-400" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* Stats Summary Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-          <span className="text-[8px] font-black uppercase tracking-widest text-gray-500 block mb-0.5">
-            Retained by You
-          </span>
-          <span className={`text-sm sm:text-base font-black ${isMega && retainedList.length === 6 ? 'text-orange-400' : retainedList.length > 0 ? 'text-emerald-400' : 'text-gray-400'}`}>
-            {retainedList.length} {isMega ? '/ 6 Max' : 'Players'}
+        <div className="p-2.5 rounded-xl bg-[#060B19]/70 border border-white/[0.06] text-center">
+          <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Retained</span>
+          <span className="text-sm font-mono font-bold text-white tabular-nums">
+            {retainedList.length} {isMega ? '/ 6' : ''}
           </span>
         </div>
-
-        <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-          <span className="text-[8px] font-black uppercase tracking-widest text-gray-500 block mb-0.5">
-            Deducted From Purse
-          </span>
-          <span className="text-sm sm:text-base font-black text-yellow-400">
+        <div className="p-2.5 rounded-xl bg-[#060B19]/70 border border-white/[0.06] text-center">
+          <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Deducted</span>
+          <span className="text-sm font-mono font-bold text-[#F5C451] tabular-nums">
             ₹{totalDeduction.toFixed(2)} Cr
           </span>
         </div>
-
-        <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-          <span className="text-[8px] font-black uppercase tracking-widest text-gray-500 block mb-0.5">
-            Leftover Auction Purse
-          </span>
-          <span className="text-sm sm:text-base font-black text-emerald-400">
+        <div className="p-2.5 rounded-xl bg-[#060B19]/70 border border-white/[0.06] text-center">
+          <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Purse Left</span>
+          <span className="text-sm font-mono font-bold text-emerald-400 tabular-nums">
             ₹{remainingPurse.toFixed(2)} Cr
           </span>
         </div>
-
-        <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 text-center">
-          <span className="text-[8px] font-black uppercase tracking-widest text-gray-500 block mb-0.5">
-            Open Auction Slots
-          </span>
-          <span className="text-sm sm:text-base font-black text-blue-400">
-            {slotsToBuy} Slots
-          </span>
+        <div className="p-2.5 rounded-xl bg-[#060B19]/70 border border-white/[0.06] text-center">
+          <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Open Slots</span>
+          <span className="text-sm font-mono font-bold text-blue-400 tabular-nums">{slotsToBuy}</span>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
         <div className="relative w-full sm:w-56">
-          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
             placeholder="Search roster..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-black border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
+            className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#060B19] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#D4AF37]"
           />
         </div>
 
-        <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto scrollbar-none pb-1 sm:pb-0">
+        <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
           {['All', 'Batsman', 'Bowler', 'All-Rounder', 'Wicket-Keeper'].map((role) => (
             <button
               key={role}
               type="button"
               onClick={() => setRoleFilter(role)}
-              className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 roleFilter === role
-                  ? 'bg-white/15 text-white border border-white/20'
-                  : 'text-gray-500 hover:text-gray-300'
+                  ? 'bg-[#D4AF37]/15 text-[#F5C451] border border-[#D4AF37]/30'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
               {role}
@@ -375,22 +351,21 @@ export default function RetentionDesk({
         </div>
       </div>
 
-      {/* Roster Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[380px] overflow-y-auto custom-scrollbar pr-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[360px] overflow-y-auto custom-scrollbar pr-1">
         {filteredRoster.map((player) => {
           const isRetained = retainedSet.has(player.id);
           return (
             <div
               key={player.id}
               onClick={() => togglePlayerRetention(player)}
-              className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+              className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
                 isRetained
-                  ? 'bg-emerald-500/10 border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.15)]'
-                  : 'bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.04]'
+                  ? 'bg-emerald-500/10 border-emerald-500/40'
+                  : 'bg-[#060B19]/60 border-white/[0.06] hover:border-white/20'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
+                <div className="w-10 h-10 rounded-lg bg-[#101A33] border border-white/[0.08] p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
                   <img
                     src={player.image}
                     alt={player.name}
@@ -402,44 +377,39 @@ export default function RetentionDesk({
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-black text-white truncate max-w-[130px]">
+                    <span className="text-xs font-bold text-white truncate max-w-[130px]">
                       {player.name}
                     </span>
-                    <span className="text-[8px] px-1 py-0.2 rounded font-black bg-white/10 text-gray-300">
-                      ★ {player.rating}
-                    </span>
+                    <span className="text-[10px] font-mono text-[#F5C451]">★{player.rating}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="text-[8px] font-bold text-gray-400 uppercase">
-                      {player.role}
-                    </span>
-                    <span className="text-[7px] px-1 rounded font-bold uppercase bg-white/5 text-gray-400">
-                      {player.type === 'Overseas' ? 'OS' : 'IND'}
-                    </span>
+                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
+                    <span>{player.role}</span>
+                    <span>•</span>
+                    <span>{player.type === 'Overseas' ? 'OS' : 'IND'}</span>
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-col items-end shrink-0 gap-1">
-                <span className="text-xs font-black text-yellow-400 font-mono">
+                <span className="text-xs font-bold text-[#F5C451] font-mono tabular-nums">
                   ₹{player.retentionPrice ? player.retentionPrice.toFixed(2) : '2.00'} Cr
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider flex items-center gap-1 transition-all ${
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1 ${
                     isRetained
-                      ? 'bg-emerald-500 text-black shadow-[0_0_8px_rgba(16,185,129,0.4)]'
-                      : 'bg-white/5 text-gray-500 border border-white/10 hover:text-white hover:border-white/20'
+                      ? 'bg-emerald-500 text-[#060B19]'
+                      : 'bg-[#101A33] text-slate-400 border border-white/10'
                   }`}
                 >
                   {isRetained ? (
                     <>
-                      <Check size={9} strokeWidth={3} />
+                      <Check size={10} strokeWidth={3} />
                       <span>Retained</span>
                     </>
                   ) : (
                     <>
-                      <Plus size={9} />
-                      <span>Click to Retain</span>
+                      <Plus size={10} />
+                      <span>Retain</span>
                     </>
                   )}
                 </span>

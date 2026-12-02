@@ -2,29 +2,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Home, RefreshCw, Radio, ArrowRight, Zap, CheckCircle2 } from 'lucide-react';
 import { useConnectionAlert } from '../contexts/ConnectionAlertContext';
 
-/**
- * Shown when the app cannot reach the Realtime Database: either the project has
- * hit its simultaneous-connection ceiling, or the connection could not be
- * established at all.
- *
- * Promotes the zero-cloud Offline / Hotspot Mode so users can immediately
- * host and play auctions with friends without waiting for cloud seats.
- */
-
 const AUTO_RETRY_SECONDS = 30;
 
 const COPY = {
   capacity: {
     badge: 'Cloud Capacity Reached',
     title: 'Cloud Server Full',
-    body: 'Firebase’s free plan (100 simultaneous managers) is currently full. Your internet is fine!',
-    hint: 'Seats free up as managers leave. Or play immediately with zero server caps below:',
+    body: 'Firebase’s free plan (100 simultaneous managers) is currently full. Your internet is fine.',
+    hint: 'Seats free up as managers leave, or switch to zero-cloud Hotspot Mode below:',
   },
   unreachable: {
     badge: 'Server Unreachable',
     title: 'Can’t Reach Cloud',
     body: 'We couldn’t reach the cloud auction server right now. Your internet is fine.',
-    hint: 'You can wait for auto-reconnect, or switch to zero-cloud Hotspot Mode below:',
+    hint: 'Wait for auto-reconnect, or switch to zero-cloud Hotspot Mode below:',
   },
 };
 
@@ -39,7 +30,7 @@ function AlertDialog({ problem }) {
   };
 
   const playHotspotMode = () => {
-    window.location.href = '/?mode=hotspot';
+    window.location.href = '/rooms?mode=hotspot';
   };
 
   useEffect(() => {
@@ -68,15 +59,7 @@ function AlertDialog({ problem }) {
   const copy = COPY[problem] ?? COPY.unreachable;
 
   return (
-    <div
-      className="fixed inset-0 z-[99999] flex items-end justify-center bg-black/90 font-sans backdrop-blur-2xl sm:items-center sm:p-4"
-    >
-      {/* Ambient glow */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute bottom-0 left-1/2 h-[320px] w-[320px] -translate-x-1/2 translate-y-1/3 rounded-full bg-[#ff5500]/25 blur-[110px] sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2" />
-        <div className="absolute right-0 top-0 h-[200px] w-[200px] rounded-full bg-blue-600/10 blur-[100px]" />
-      </div>
-
+    <div className="fixed inset-0 z-[99999] flex items-end justify-center bg-[#060B19]/90 font-sans backdrop-blur-xl sm:items-center sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
@@ -84,108 +67,89 @@ function AlertDialog({ problem }) {
         aria-describedby="connection-alert-body"
         className="relative flex max-h-[100dvh] w-full flex-col sm:max-h-[calc(100dvh_-_2rem)] sm:max-w-md"
       >
-        {/* Glass frame */}
-        <div className="relative flex min-h-0 flex-col rounded-t-[2rem] border border-white/10 bg-white/[0.04] p-2.5 shadow-[0_-20px_60px_rgba(0,0,0,0.85)] backdrop-blur-3xl sm:rounded-[2.5rem] sm:p-3">
-          {/* Solid card */}
-          <div className="relative flex min-h-0 flex-col overflow-hidden rounded-t-[1.7rem] border border-white/5 bg-[#0c0c0c] sm:rounded-[2.2rem]">
-            <div className="absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#ff5500]/50 to-transparent" />
+        <div className="relative flex min-h-0 flex-col overflow-hidden rounded-t-2xl border border-white/10 bg-[#0B1224] shadow-2xl sm:rounded-2xl">
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4 pt-6 text-left">
+            <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#F5C451] bg-[#D4AF37]/10 border border-[#D4AF37]/25 px-2.5 py-0.5 rounded-full mb-2">
+              {copy.badge}
+            </span>
+            <h2
+              id="connection-alert-title"
+              className="font-display text-2xl font-extrabold uppercase text-white mb-2"
+            >
+              {copy.title}
+            </h2>
 
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-3 pt-5 text-left sm:px-7 sm:pt-6">
+            <p id="connection-alert-body" className="text-xs sm:text-sm leading-relaxed text-slate-300">
+              {copy.body}
+            </p>
 
-              <h2
-                id="connection-alert-title"
-                className="mb-2 break-words text-[1.3rem] font-black uppercase italic leading-[1.05] tracking-tight text-[#ff5500] drop-shadow-[0_4px_12px_rgba(255,85,0,0.25)] sm:text-[1.55rem] sm:tracking-tighter"
-              >
-                {copy.title}
-              </h2>
+            <div className="my-4 border-t border-white/[0.08] pt-4">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="text-xs font-bold text-white">Play Hotspot &amp; Wi-Fi Mode</span>
+                <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                  Zero Limits
+                </span>
+              </div>
 
-              <p
-                id="connection-alert-body"
-                className="text-[12.5px] font-medium leading-relaxed text-gray-300 sm:text-[13px]"
-              >
-                {copy.body}
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Host an auction on your mobile hotspot or local Wi-Fi with sub-5ms response and zero cloud limits.
               </p>
 
-              {/* Offline / Hotspot Mode Promotion Card */}
-              <div className="my-3.5 border-t border-white/10 pt-4">
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-black uppercase text-white tracking-wider">
-                      Play Hotspot & Wi-Fi Mode
-                    </span>
-                  </div>
-                  <span className="text-[8px] font-mono font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded-md">
-                    ZERO LIMITS
-                  </span>
-                </div>
-
-                <p className="text-[11px] text-gray-300 leading-relaxed">
-                  Host an auction on your mobile hotspot or Wi-Fi with friends. Zero cloud limits, sub-5ms bid response, and no data recharge required!
-                </p>
-
-                <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center gap-3 text-[9px] font-mono text-gray-400">
-                  <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-                    <CheckCircle2 size={11} className="shrink-0" /> No server cap
-                  </span>
-                  <span className="flex items-center gap-1 text-amber-400 font-semibold">
-                    <Zap size={11} className="shrink-0" /> Zero lag
-                  </span>
-                </div>
+              <div className="mt-2.5 flex items-center gap-4 text-[11px] text-slate-400">
+                <span className="flex items-center gap-1 text-emerald-400 font-medium">
+                  <CheckCircle2 size={12} /> No server cap
+                </span>
+                <span className="flex items-center gap-1 text-[#F5C451] font-medium">
+                  <Zap size={12} /> Zero lag
+                </span>
               </div>
-
-              <p className="text-[11px] leading-relaxed text-gray-500">{copy.hint}</p>
             </div>
 
-            {/* Pinned actions */}
-            <div className="shrink-0 border-t border-white/5 px-5 pb-[calc(1.1rem_+_env(safe-area-inset-bottom))] pt-3 sm:px-7 sm:pb-6 sm:pt-3.5 space-y-2">
-              {/* Primary Call to Action: Play Hotspot Mode */}
+            <p className="text-xs text-slate-400">{copy.hint}</p>
+          </div>
+
+          <div className="shrink-0 border-t border-white/[0.07] px-6 pb-[calc(1.25rem_+_env(safe-area-inset-bottom))] pt-4 sm:pb-6 space-y-2.5">
+            <button
+              type="button"
+              onClick={playHotspotMode}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#D4AF37] hover:bg-[#F5C451] text-xs font-bold uppercase tracking-wider text-[#060B19] transition-colors cursor-pointer"
+            >
+              <Radio size={14} />
+              <span>Play Hotspot Mode</span>
+              <ArrowRight size={13} />
+            </button>
+
+            <div className="flex gap-2">
               <button
+                ref={retryButtonRef}
                 type="button"
-                onClick={playHotspotMode}
-                className="group/hotspot relative flex h-12 w-full touch-manipulation items-center justify-center overflow-hidden rounded-xl border border-orange-500/40 bg-gradient-to-r from-[#ff5500] to-[#ff8c00] text-xs font-black uppercase tracking-[0.14em] text-white transition-all active:scale-[0.98] cursor-pointer"
+                onClick={retry}
+                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#101A33] text-xs font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer"
               >
-                <div className="absolute inset-0 bg-white/10 translate-y-full group-hover/hotspot:translate-y-0 transition-transform duration-300" />
-                <span className="relative flex items-center justify-center gap-2">
-                  <Radio size={14} className="animate-pulse" />
-                  <span>Play Offline / Hotspot Mode</span>
-                  <ArrowRight size={13} className="group-hover/hotspot:translate-x-1 transition-transform" />
-                </span>
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Reconnect Cloud</span>
               </button>
 
-              <div className="flex gap-2">
-                <button
-                  ref={retryButtonRef}
-                  type="button"
-                  onClick={retry}
-                  className="flex h-10 flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-[0.12em] text-gray-300 hover:bg-white/10 hover:text-white transition-all active:scale-[0.98] cursor-pointer"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Reconnect Cloud</span>
-                </button>
+              <button
+                type="button"
+                onClick={goHome}
+                aria-label="Go to home page"
+                title="Home"
+                className="flex h-10 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#101A33] text-slate-300 hover:text-white transition-colors cursor-pointer"
+              >
+                <Home className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
 
-                <button
-                  type="button"
-                  onClick={goHome}
-                  aria-label="Go to home page"
-                  title="Home"
-                  className="flex h-10 w-12 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-white/10 bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 transition-all active:scale-[0.98] cursor-pointer"
-                >
-                  <Home className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="pt-1">
-                <p className="text-center text-[10px] font-medium text-gray-500 mb-1">
-                  Cloud auto-retry in {secondsLeft}s
-                </p>
-                <div className="h-0.5 w-full overflow-hidden rounded-full bg-white/5" aria-hidden="true">
-                  <div
-                    className="h-full rounded-full bg-orange-500/60 transition-[width] duration-1000 ease-linear"
-                    style={{
-                      width: `${Math.max(0, secondsLeft / AUTO_RETRY_SECONDS) * 100}%`,
-                    }}
-                  />
-                </div>
+            <div className="pt-1">
+              <p className="text-center text-[11px] text-slate-500 mb-1.5 font-mono">
+                Cloud auto-retry in {secondsLeft}s
+              </p>
+              <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.06]" aria-hidden="true">
+                <div
+                  className="h-full rounded-full bg-[#D4AF37] transition-[width] duration-1000 ease-linear"
+                  style={{ width: `${Math.max(0, secondsLeft / AUTO_RETRY_SECONDS) * 100}%` }}
+                />
               </div>
             </div>
           </div>

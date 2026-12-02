@@ -1,21 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Home,
-  ChevronRight,
   ChevronDown,
   Coins,
   Users,
   TrendingUp,
-  Target,
   Wifi,
-  Sparkles,
   BookOpen,
-  HelpCircle,
-  Shield,
-  ArrowRight,
 } from 'lucide-react';
+import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
@@ -46,7 +39,7 @@ const FAQS = [
   },
   {
     q: 'Can I play solo against AI Bots?',
-    a: 'Yes. Create a room, select your team, and click the "Fill bots" button at the top of the lobby. Smart AI franchise managers will immediately fill all remaining empty franchises with authentic bidding personalities.',
+    a: 'Yes. Create a room, select your team, and click the "Fill Bots" button at the top of the lobby. Smart AI franchise managers will immediately fill all remaining empty franchises with authentic bidding personalities.',
   },
   {
     q: 'Is CrickAuction completely free to play?',
@@ -151,7 +144,8 @@ const GameGuide = () => {
       budget: '₹120.0 Cr',
       squad: '18–25 players',
       overseas: '8 maximum',
-      description: 'The authentic IPL Mega Auction format with official player retentions. Franchises retain up to 6 players from their previous squad with deduction slabs from ₹120.0 Cr. Live bidding runs only for leftover slots among released players.',
+      description:
+        'The authentic IPL Mega Auction format with official player retentions. Franchises retain up to 6 players from their previous squad with deduction slabs from ₹120.0 Cr. Live bidding runs only for leftover slots among released players.',
     },
     {
       id: 'mini',
@@ -160,7 +154,8 @@ const GameGuide = () => {
       budget: '₹120.0 Cr',
       squad: '18–25 players',
       overseas: '8 maximum',
-      description: 'Mini auction format where teams release unwanted players from their existing squad into the auction pool. Remaining purse from ₹120.0 Cr after kept players is used to bid for remaining squad slots.',
+      description:
+        'Mini auction format where teams release unwanted players from their existing squad into the auction pool. Remaining purse from ₹120.0 Cr after kept players is used to bid for remaining squad slots.',
     },
     {
       id: 'sprint8',
@@ -169,7 +164,8 @@ const GameGuide = () => {
       budget: '₹120.0 Cr',
       squad: '18–25 players',
       overseas: '8 maximum',
-      description: 'Competitive 8-franchise auction where the room is strictly capped to 8 participants. All players start unassigned in the auction pool and must be bought live during the auction.',
+      description:
+        'Competitive 8-franchise auction where the room is strictly capped to 8 participants. All players start unassigned in the auction pool and must be bought live during the auction.',
     },
     {
       id: 'sprint5',
@@ -178,7 +174,8 @@ const GameGuide = () => {
       budget: '₹120.0 Cr',
       squad: '18–25 players',
       overseas: '8 maximum',
-      description: 'Fast lightning room capped to a maximum of 5 participants. Perfect for smaller friend circles where all players are bought live in the auction room.',
+      description:
+        'Fast lightning room capped to a maximum of 5 participants. Perfect for smaller friend circles where all players are bought live in the auction room.',
     },
   ];
 
@@ -191,12 +188,12 @@ const GameGuide = () => {
     {
       step: '2',
       title: 'Claim franchises & fill bots',
-      desc: 'Each participant selects one of the 10 franchises. If you have open spots, the host can tap "Fill bots" to populate realistic AI bidders with distinct valuation models.',
+      desc: 'Each participant selects one of the 10 franchises. If you have open spots, the host can tap "Fill Bots" to populate realistic AI bidders with distinct valuation models.',
     },
     {
       step: '3',
       title: 'Live paddle bidding & timer',
-      desc: 'Players are presented one by one with star rating, role, and base price. Click "+ Bid" to raise the paddle. When the timer hits zero, the highest bidder secures the player.',
+      desc: 'Players are presented one by one with star rating, role, and base price. Click "Place Bid" to raise the paddle. When the timer hits zero, the highest bidder secures the player.',
     },
     {
       step: '4',
@@ -229,7 +226,6 @@ const GameGuide = () => {
     },
   ];
 
-  // Schema.org FAQPage structured data for Google Search rich snippets
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -244,56 +240,28 @@ const GameGuide = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E0F10] text-[#E5E5E5] font-sans selection:bg-white/20 selection:text-white flex flex-col">
-      {/* Search Engine FAQ Schema */}
+    <div className="min-h-screen bg-[#060B19] text-[#F8FAFC] font-sans flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-[#0E0F10]/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs font-medium tracking-wide">
-          <Link to="/" className="text-gray-400 hover:text-white transition-colors flex items-center gap-1.5">
-            <Home size={14} />
-            <span>Home</span>
-          </Link>
-          <ChevronRight size={14} className="text-gray-600" />
-          <span className="text-gray-500">Resources</span>
-          <ChevronRight size={14} className="text-gray-600" />
-          <span className="text-white">Rulebook & Guide</span>
-        </div>
+      <Navbar />
 
-        <div className="flex items-center gap-3">
-          <Link
-            to="/about"
-            className="text-xs text-gray-400 hover:text-white transition-colors font-medium hidden sm:inline"
-          >
-            About Us
-          </Link>
-          <Link
-            to="/"
-            className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#ff5500] hover:bg-[#ff6a1a] text-white transition-colors flex items-center gap-1.5"
-          >
-            <span>Play Now</span>
-            <ArrowRight size={12} />
-          </Link>
-        </div>
-      </header>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex flex-col lg:flex-row gap-8 lg:gap-24 items-start w-full flex-1">
-        {/* Left TOC */}
-        <aside className="hidden lg:block w-64 shrink-0 sticky top-28">
-          <h3 className="text-white font-semibold text-sm mb-4">On this page</h3>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 flex flex-col lg:flex-row gap-10 lg:gap-16 items-start w-full flex-1">
+        <aside className="hidden lg:block w-60 shrink-0 sticky top-24">
+          <h3 className="text-white font-bold text-xs uppercase tracking-wider mb-4">
+            On this page
+          </h3>
           <nav className="flex flex-col gap-2.5 border-l border-white/10">
             {sections.map((s) => (
               <button
                 key={s.id}
                 onClick={() => scrollTo(s.id)}
-                className={`text-sm text-left pl-4 -ml-[1px] border-l ${
+                className={`text-sm text-left pl-4 -ml-[1px] border-l cursor-pointer ${
                   activeSection === s.id
-                    ? 'border-[#ff5500] text-white'
-                    : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-white/30'
+                    ? 'border-[#D4AF37] text-white font-semibold'
+                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-white/30'
                 } transition-colors`}
               >
                 {s.label}
@@ -302,32 +270,35 @@ const GameGuide = () => {
           </nav>
         </aside>
 
-        {/* Main Content */}
-        <main className="flex-1 max-w-3xl w-full pb-20">
-          <div className="mb-8 sm:mb-12 border-b border-white/10 pb-6 sm:pb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ff5500]/10 border border-[#ff5500]/30 text-[#ff5500] text-xs font-semibold uppercase tracking-wider mb-3">
+        <main className="flex-1 max-w-3xl w-full pb-16">
+          <div className="mb-10 border-b border-white/[0.08] pb-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#F5C451] text-[11px] font-semibold uppercase tracking-wider mb-3">
               <BookOpen size={13} />
               <span>IPL Mega Auction 2026 Manual</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">
-              Rulebook & Gameplay Guide
+            <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase text-white tracking-tight mb-3">
+              Rulebook &amp; Gameplay Guide
             </h1>
-            <p className="text-sm text-gray-500 mb-6">Last updated: October 2026 • Official Regulations</p>
-            <p className="text-base text-[#E5E5E5] leading-relaxed">
+            <p className="text-xs text-slate-400 mb-5">Official Regulations &amp; Playbooks</p>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
               Master the mechanics, purse discipline, atomic bidding increments, franchise strategy archetypes, and autonomous AI engine that power the CrickAuction simulator.
             </p>
           </div>
 
-          <details className="lg:hidden mb-8 border border-white/10 rounded-md p-4 bg-white/[0.01]">
-            <summary className="cursor-pointer text-sm font-medium text-white">On this page</summary>
+          <details className="lg:hidden mb-8 border border-white/10 rounded-xl p-4 bg-[#0B1224]">
+            <summary className="cursor-pointer text-sm font-semibold text-white">
+              Jump to section
+            </summary>
             <nav className="flex flex-col gap-2 mt-3 border-l border-white/10">
               {sections.map((s) => (
                 <button
                   key={s.id}
                   onClick={() => scrollTo(s.id)}
                   className={`text-sm text-left pl-3 -ml-[1px] border-l ${
-                    activeSection === s.id ? 'border-[#ff5500] text-white' : 'border-transparent text-gray-400'
-                  } transition-colors`}
+                    activeSection === s.id
+                      ? 'border-[#D4AF37] text-white'
+                      : 'border-transparent text-slate-400'
+                  }`}
                 >
                   {s.label}
                 </button>
@@ -335,159 +306,173 @@ const GameGuide = () => {
             </nav>
           </details>
 
-          <div className="space-y-12 sm:space-y-16">
-            
-            {/* 1. Game Modes */}
+          <div className="space-y-14">
             <section id="modes" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-2">1. Game modes</h2>
-              <p className="text-sm text-gray-400 mb-6 leading-relaxed">
+              <h2 className="font-display text-2xl font-extrabold uppercase text-white mb-2">
+                1. Game modes
+              </h2>
+              <p className="text-sm text-slate-400 mb-6">
                 Choose the auction format suited for your session length, group size, and tactical preferences.
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {gameModes.map((mode) => (
-                  <div key={mode.id} className="border border-white/10 rounded-md p-5 bg-white/[0.01] flex flex-col justify-between">
+                  <div
+                    key={mode.id}
+                    className="border border-white/[0.08] rounded-xl p-5 bg-[#0B1224] flex flex-col justify-between"
+                  >
                     <div>
                       <div className="mb-4">
-                        <h3 className="font-semibold text-white text-base">{mode.title}</h3>
-                        <p className="text-xs text-gray-500 mt-0.5">{mode.subtitle}</p>
+                        <h3 className="font-bold text-white text-base">{mode.title}</h3>
+                        <p className="text-xs text-slate-400 mt-0.5">{mode.subtitle}</p>
                       </div>
 
                       <div className="space-y-2 mb-4 text-xs font-mono">
-                        <div className="flex justify-between border-b border-white/5 pb-1">
-                          <span className="text-gray-400">Purse</span>
-                          <span className="text-[#ff5500] font-bold">{mode.budget}</span>
+                        <div className="flex justify-between border-b border-white/[0.06] pb-1">
+                          <span className="text-slate-400">Purse</span>
+                          <span className="text-[#F5C451] font-bold">{mode.budget}</span>
                         </div>
-                        <div className="flex justify-between border-b border-white/5 pb-1">
-                          <span className="text-gray-400">Squad</span>
-                          <span className="text-white font-medium">{mode.squad}</span>
+                        <div className="flex justify-between border-b border-white/[0.06] pb-1">
+                          <span className="text-slate-400">Squad</span>
+                          <span className="text-white">{mode.squad}</span>
                         </div>
-                        <div className="flex justify-between border-b border-white/5 pb-1">
-                          <span className="text-gray-400">Overseas</span>
-                          <span className="text-white font-medium">{mode.overseas}</span>
+                        <div className="flex justify-between border-b border-white/[0.06] pb-1">
+                          <span className="text-slate-400">Overseas</span>
+                          <span className="text-white">{mode.overseas}</span>
                         </div>
                       </div>
                     </div>
 
-                    <p className="text-xs text-gray-400 leading-relaxed">
-                      {mode.description}
-                    </p>
+                    <p className="text-xs text-slate-400 leading-relaxed">{mode.description}</p>
                   </div>
                 ))}
               </div>
             </section>
 
-            {/* 2. How to Play */}
             <section id="how-to-play" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-2">2. How to play</h2>
-              <p className="text-sm text-gray-400 mb-6 leading-relaxed">
+              <h2 className="font-display text-2xl font-extrabold uppercase text-white mb-2">
+                2. How to play
+              </h2>
+              <p className="text-sm text-slate-400 mb-6">
                 Step-by-step walkthrough of hosting, joining, paddle raising, and finalizing rosters.
               </p>
 
-              <div className="space-y-5">
+              <div className="space-y-3">
                 {auctionSteps.map((s) => (
-                  <div key={s.step} className="flex gap-4 items-start border border-white/5 rounded-md p-4 bg-white/[0.01]">
-                    <div className="w-7 h-7 shrink-0 rounded-full border border-white/15 flex items-center justify-center text-xs font-bold text-white bg-white/5 mt-0.5">
+                  <div
+                    key={s.step}
+                    className="flex gap-4 items-start border border-white/[0.07] rounded-xl p-4 bg-[#0B1224]"
+                  >
+                    <div className="w-7 h-7 shrink-0 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 flex items-center justify-center text-xs font-mono font-bold text-[#F5C451] mt-0.5">
                       {s.step}
                     </div>
                     <div>
-                      <h3 className="text-sm font-semibold text-white mb-1">{s.title}</h3>
-                      <p className="text-xs text-gray-400 leading-relaxed">{s.desc}</p>
+                      <h3 className="text-sm font-bold text-white mb-1">{s.title}</h3>
+                      <p className="text-xs text-slate-400 leading-relaxed">{s.desc}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </section>
 
-            {/* 3. Offline / Hotspot Mode */}
             <section id="hotspot" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-2">3. Offline & Hotspot mode</h2>
-              <p className="text-sm text-gray-400 mb-6 leading-relaxed">
-                Host auctions anywhere without an active internet connection or external cloud database.
+              <h2 className="font-display text-2xl font-extrabold uppercase text-white mb-2">
+                3. Offline &amp; Hotspot mode
+              </h2>
+              <p className="text-sm text-slate-400 mb-6">
+                Host auctions anywhere without relying on cloud connection limits.
               </p>
 
-              <div className="border border-white/10 rounded-md p-5 bg-white/[0.01] mb-4">
-                <div className="flex items-center gap-2 mb-3 text-[#ff5500]">
+              <div className="border border-white/[0.08] rounded-xl p-5 bg-[#0B1224]">
+                <div className="flex items-center gap-2 mb-3 text-[#F5C451]">
                   <Wifi size={18} />
-                  <h3 className="text-sm font-semibold text-white">Zero-Cloud Local Synchronisation</h3>
+                  <h3 className="text-sm font-bold text-white">Zero-Cloud Local Synchronisation</h3>
                 </div>
-                <p className="text-xs text-gray-400 leading-relaxed mb-4">
-                  Hotspot Mode runs on an in-memory client engine and local network bridge. Devices connected to the same phone hotspot or local Wi-Fi router synchronize bidding events directly at sub-5ms latency with zero mobile data consumption.
+                <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                  Hotspot Mode runs on an in-memory client engine and local network bridge. Devices connected to the same phone hotspot or local Wi-Fi router synchronize bidding events directly with sub-5ms latency.
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/10 text-xs">
-                  <div className="p-3 rounded bg-white/[0.02] border border-white/5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/[0.07] text-xs">
+                  <div className="p-3 rounded-lg bg-[#060B19]/70 border border-white/[0.06]">
                     <span className="font-bold text-white block mb-1">Step 1: Enable Hotspot</span>
-                    <span className="text-gray-400">Turn on personal hotspot on one phone or connect everyone to one Wi-Fi.</span>
+                    <span className="text-slate-400">
+                      Turn on personal hotspot on one phone or connect everyone to one Wi-Fi.
+                    </span>
                   </div>
-                  <div className="p-3 rounded bg-white/[0.02] border border-white/5">
+                  <div className="p-3 rounded-lg bg-[#060B19]/70 border border-white/[0.06]">
                     <span className="font-bold text-white block mb-1">Step 2: Host Room</span>
-                    <span className="text-gray-400">On the home page, select "Hotspot Mode" to generate a HOTSPOT-XXXX room code.</span>
+                    <span className="text-slate-400">
+                      Select Hotspot Wi-Fi mode to generate a HOTSPOT-XXXX room code.
+                    </span>
                   </div>
-                  <div className="p-3 rounded bg-white/[0.02] border border-white/5">
-                    <span className="font-bold text-white block mb-1">Step 3: Join & Draft</span>
-                    <span className="text-gray-400">Other players open the site on their browser, enter the code, and bid with zero lag.</span>
+                  <div className="p-3 rounded-lg bg-[#060B19]/70 border border-white/[0.06]">
+                    <span className="font-bold text-white block mb-1">Step 3: Join &amp; Draft</span>
+                    <span className="text-slate-400">
+                      Friends enter the code and bid together with zero cloud lag.
+                    </span>
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* 4. Purse Rules & Bid Tiers */}
             <section id="purse-rules" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-2">4. Purse rules & bid tiers</h2>
-              <p className="text-sm text-gray-400 mb-6 leading-relaxed">
+              <h2 className="font-display text-2xl font-extrabold uppercase text-white mb-2">
+                4. Purse rules &amp; bid tiers
+              </h2>
+              <p className="text-sm text-slate-400 mb-6">
                 Rules mirror official IPL Mega Auction guidelines for salary caps, minimum squads, and paddle increments.
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="border border-white/10 rounded-md p-5 bg-white/[0.01]">
-                  <div className="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/20 text-[#ff5500] flex items-center justify-center mb-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="border border-white/[0.08] rounded-xl p-5 bg-[#0B1224]">
+                  <div className="w-8 h-8 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/25 text-[#F5C451] flex items-center justify-center mb-3">
                     <Coins size={16} />
                   </div>
-                  <h3 className="text-sm font-semibold text-white mb-1.5">₹120.0 Cr Purse Discipline</h3>
-                  <p className="text-xs text-gray-400 leading-relaxed mb-3">
-                    Hard salary cap. Overspending early leaves franchises vulnerable during mandatory uncapped player rounds where bench depth is constructed.
+                  <h3 className="text-sm font-bold text-white mb-1.5">₹120.0 Cr Purse</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed mb-3">
+                    Hard salary cap. Overspending early leaves franchises vulnerable during later uncapped rounds.
                   </p>
-                  <div className="text-[11px] font-mono text-gray-500 pt-2 border-t border-white/5 flex justify-between">
-                    <span>Min Squad: 18</span>
-                    <span className="text-white font-bold">Max Squad: 25</span>
+                  <div className="text-[11px] font-mono text-slate-400 pt-2 border-t border-white/[0.06] flex justify-between">
+                    <span>Min: 18</span>
+                    <span className="text-white font-bold">Max: 25</span>
                   </div>
                 </div>
 
-                <div className="border border-white/10 rounded-md p-5 bg-white/[0.01]">
-                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center mb-3">
+                <div className="border border-white/[0.08] rounded-xl p-5 bg-[#0B1224]">
+                  <div className="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/25 text-blue-300 flex items-center justify-center mb-3">
                     <Users size={16} />
                   </div>
-                  <h3 className="text-sm font-semibold text-white mb-1.5">8 Overseas Quota Limit</h3>
-                  <p className="text-xs text-gray-400 leading-relaxed mb-3">
-                    International stars deliver explosive firepower but are strictly capped at 8 slots per squad. A maximum of 4 overseas players can be fielded in the playing XI.
+                  <h3 className="text-sm font-bold text-white mb-1.5">8 Overseas Limit</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed mb-3">
+                    International stars are strictly capped at 8 slots per squad and 4 in a playing XI.
                   </p>
-                  <div className="text-[11px] font-mono text-gray-500 pt-2 border-t border-white/5 flex justify-between">
-                    <span>Playing XI: Max 4</span>
+                  <div className="text-[11px] font-mono text-slate-400 pt-2 border-t border-white/[0.06] flex justify-between">
+                    <span>XI: Max 4</span>
                     <span className="text-white font-bold">Squad: Max 8</span>
                   </div>
                 </div>
 
-                <div className="border border-white/10 rounded-md p-5 bg-white/[0.01]">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
+                <div className="border border-white/[0.08] rounded-xl p-5 bg-[#0B1224]">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 flex items-center justify-center mb-3">
                     <TrendingUp size={16} />
                   </div>
-                  <h3 className="text-sm font-semibold text-white mb-1.5">Atomic Paddle Bid Tiers</h3>
-                  <p className="text-xs text-gray-400 leading-relaxed mb-3">
-                    Bidding increments accelerate dynamically as valuation increases, simulating the real gavel atmosphere.
+                  <h3 className="text-sm font-bold text-white mb-1.5">Paddle Increments</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed mb-3">
+                    Bidding increments scale dynamically once a player reaches ₹5.00 Cr.
                   </p>
-                  <div className="text-[11px] font-mono text-gray-500 pt-2 border-t border-white/5 flex justify-between">
-                    <span>&lt; ₹5.00 Cr: +₹20L</span>
-                    <span className="text-white font-bold">≥ ₹5.00 Cr: +₹25L</span>
+                  <div className="text-[11px] font-mono text-slate-400 pt-2 border-t border-white/[0.06] flex justify-between">
+                    <span>&lt; ₹5 Cr: +₹20L</span>
+                    <span className="text-white font-bold">≥ ₹5 Cr: +₹25L</span>
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* 5. Franchise Strategy Playbooks */}
             <section id="playbooks" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-2">5. Franchise bidding playbooks</h2>
-              <p className="text-sm text-gray-400 mb-6 leading-relaxed">
+              <h2 className="font-display text-2xl font-extrabold uppercase text-white mb-2">
+                5. Franchise bidding playbooks
+              </h2>
+              <p className="text-sm text-slate-400 mb-6">
                 Proven team construction archetypes utilized by championship analysts.
               </p>
 
@@ -495,24 +480,18 @@ const GameGuide = () => {
                 {STRATEGY_PLAYBOOKS.map((strat, i) => (
                   <div
                     key={i}
-                    className="border border-white/10 rounded-md p-5 bg-white/[0.01] flex flex-col justify-between"
+                    className="border border-white/[0.08] rounded-xl p-5 bg-[#0B1224] flex flex-col justify-between"
                   >
                     <div>
-                      <span className="text-[10px] font-mono font-bold uppercase text-[#ff5500] tracking-wider block mb-1">
+                      <span className="text-[10px] font-mono font-bold uppercase text-[#F5C451] tracking-wider block mb-1">
                         {strat.tag}
                       </span>
-                      <h3 className="text-sm font-semibold text-white mb-0.5">
-                        {strat.title}
-                      </h3>
-                      <p className="text-[11px] text-gray-500 font-mono mb-3">
-                        {strat.teams}
-                      </p>
-                      <p className="text-xs text-gray-400 leading-relaxed">
-                        {strat.desc}
-                      </p>
+                      <h3 className="text-sm font-bold text-white mb-0.5">{strat.title}</h3>
+                      <p className="text-[11px] text-slate-400 font-mono mb-3">{strat.teams}</p>
+                      <p className="text-xs text-slate-400 leading-relaxed">{strat.desc}</p>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono">
-                      <span className="text-gray-500">Purse Allocation</span>
+                    <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono">
+                      <span className="text-slate-500">Allocation</span>
                       <span className="text-emerald-400 font-bold">{strat.stat}</span>
                     </div>
                   </div>
@@ -520,43 +499,45 @@ const GameGuide = () => {
               </div>
             </section>
 
-            {/* 6. AI Bot Engine */}
             <section id="bots" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-2">6. Autonomous AI bot engine</h2>
-              <p className="text-sm text-gray-400 mb-6 leading-relaxed">
+              <h2 className="font-display text-2xl font-extrabold uppercase text-white mb-2">
+                6. Autonomous AI bot engine
+              </h2>
+              <p className="text-sm text-slate-400 mb-6">
                 When friends are unavailable, our proprietary bot algorithms step in with distinct bidding personas.
               </p>
 
               <div className="space-y-4">
                 {botFeatures.map((f) => (
-                  <div key={f.title} className="border-l-2 border-[#ff5500] pl-4 py-1">
-                    <h3 className="text-sm font-medium text-white mb-1">{f.title}</h3>
-                    <p className="text-xs text-gray-400 leading-relaxed">{f.desc}</p>
+                  <div key={f.title} className="border-l-2 border-[#D4AF37] pl-4 py-1">
+                    <h3 className="text-sm font-semibold text-white mb-1">{f.title}</h3>
+                    <p className="text-xs text-slate-400 leading-relaxed">{f.desc}</p>
                   </div>
                 ))}
               </div>
             </section>
 
-            {/* 7. FAQ */}
             <section id="faq" className="scroll-mt-24">
-              <h2 className="text-xl font-semibold text-white mb-2">7. Frequently asked questions</h2>
-              <p className="text-sm text-gray-400 mb-6 leading-relaxed">
-                Everything you need to know regarding auction rules, bots, technical synchronization, and costs.
+              <h2 className="font-display text-2xl font-extrabold uppercase text-white mb-2">
+                7. Frequently asked questions
+              </h2>
+              <p className="text-sm text-slate-400 mb-6">
+                Everything you need to know regarding auction rules, bots, and costs.
               </p>
 
-              <div className="border-t border-white/10">
+              <div className="border-t border-white/[0.08]">
                 {FAQS.map((faq, idx) => (
-                  <div key={idx} className="border-b border-white/10">
+                  <div key={idx} className="border-b border-white/[0.08]">
                     <button
                       type="button"
                       onClick={() => toggleFaq(idx)}
-                      className="w-full py-4 flex items-center justify-between text-left hover:text-white transition-colors text-[#E5E5E5] group cursor-pointer"
+                      className="w-full py-4 flex items-center justify-between text-left hover:text-white transition-colors text-slate-200 cursor-pointer"
                     >
                       <span className="text-sm font-medium pr-4">{faq.q}</span>
                       <ChevronDown
                         size={16}
-                        className={`text-gray-500 transition-transform duration-200 shrink-0 ${
-                          openFaq === idx ? 'rotate-180 text-white' : 'group-hover:text-gray-400'
+                        className={`text-slate-500 transition-transform duration-200 shrink-0 ${
+                          openFaq === idx ? 'rotate-180 text-[#F5C451]' : ''
                         }`}
                       />
                     </button>
@@ -569,7 +550,7 @@ const GameGuide = () => {
                           transition={{ duration: 0.2 }}
                           className="overflow-hidden"
                         >
-                          <div className="pb-4 text-xs sm:text-sm text-gray-400 leading-relaxed font-normal">
+                          <div className="pb-4 text-xs sm:text-sm text-slate-400 leading-relaxed">
                             {faq.a}
                           </div>
                         </motion.div>
@@ -579,7 +560,6 @@ const GameGuide = () => {
                 ))}
               </div>
             </section>
-
           </div>
         </main>
       </div>

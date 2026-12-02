@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useAuction } from "../contexts/AuctionContext";
 import {
@@ -29,29 +29,23 @@ import {
 import { IPL_PLAYERS } from "../data/players";
 import { TEAMS } from "../data/teams";
 import {
-  Zap,
   Loader2,
   Users,
-  Trophy,
   ChevronRight,
   ChevronDown,
-  ChevronLeft,
-  Check,
-  Star,
-  Wifi,
   Radio,
   Globe,
   History,
   Trash2,
   RefreshCw,
-  Clock,
-  ShieldCheck,
-  Layers,
   ArrowRight,
   PlusCircle,
   Hash,
-  LogIn
+  LogIn,
+  LogOut,
+  Search,
 } from "lucide-react";
+import Navbar from "../components/Navbar";
 import ConfirmDialog from "../components/ConfirmDialog";
 import LocalPlayRoadmap from "../components/LocalPlayRoadmap";
 import Footer from "../components/Footer";
@@ -59,9 +53,7 @@ import ServerSwitcher from "../components/ServerSwitcher";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import {
   computeTeamSpent,
-  countOverseas,
   formatCrores,
-  isOverseasPlayer,
   toFiniteNumber,
 } from "../lib/auctionDisplay";
 
@@ -76,7 +68,6 @@ export default function RoomHub({ initialTab }) {
   const { user, loginWithGoogle, loginAsGuest, logout } = useAuth();
   const { createRoom, joinRoomDb } = useAuction();
 
-  // Tab state: 'new' | 'join' | 'lobbies' | 'history'
   const [activeTab, setActiveTab] = useState(() => {
     const tabParam = searchParams.get("tab");
     if (tabParam === "join") return "join";
@@ -96,11 +87,9 @@ export default function RoomHub({ initialTab }) {
   const [roomCode, setRoomCode] = useState(() => searchParams.get("code") || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const [guestName, setGuestName] = useState("");
   const [isGuestMode, setIsGuestMode] = useState(false);
 
-  // Server state
   const availableServers = useMemo(() => getAvailableServers(), []);
   const [selectedServer, setSelectedServer] = useState(() => {
     const hinted = getServerFromSearch(window.location.search);
@@ -118,11 +107,10 @@ export default function RoomHub({ initialTab }) {
     window.history.replaceState({}, "", url.toString());
   };
 
-  // Public lobbies state
+  // Public lobbies
   const [publicRooms, setPublicRooms] = useState([]);
   const [lobbiesLoading, setLobbiesLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterMode, setFilterMode] = useState("all");
   const publicLobbiesCacheRef = useRef({ data: null, timestamp: 0 });
 
   const fetchPublicLobbies = async (force = false) => {
@@ -133,9 +121,9 @@ export default function RoomHub({ initialTab }) {
     }
     setLobbiesLoading(true);
     try {
-      const supabaseRooms = await getPublicLobbies();
-      if (supabaseRooms && supabaseRooms.length > 0) {
-        const list = supabaseRooms.map((r) => {
+      const rows = await getPublicLobbies();
+      if (rows && rows.length > 0) {
+        const list = rows.map((r) => {
           const players = r.players || [];
           const uniquePlayers = [];
           const seenIds = new Set();
@@ -174,11 +162,10 @@ export default function RoomHub({ initialTab }) {
     fetchPublicLobbies();
   }, []);
 
-  // History state
+  // History
   const [historyData, setHistoryData] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState(null);
-  const [historyFilter, setHistoryFilter] = useState("all");
   const [expandedSession, setExpandedSession] = useState(null);
   const [sessionToDelete, setSessionToDelete] = useState(null);
   const historyRequestRef = useRef(false);
@@ -200,20 +187,20 @@ export default function RoomHub({ initialTab }) {
     setHistoryLoading(true);
     setHistoryError(null);
     try {
-      const supabaseTeams = await fetchTeamsByUser(userId);
-      if (!supabaseTeams || supabaseTeams.length === 0) {
+      const userTeams = await fetchTeamsByUser(userId);
+      if (!userTeams || userTeams.length === 0) {
         setHistoryData([]);
         historyCacheRef.current.set(userId, { data: [], timestamp: Date.now() });
         return;
       }
-      const auctionIds = [...new Set(supabaseTeams.map((t) => t.auction_id))].filter(Boolean);
-      const supabaseAuctions = await fetchAuctions(auctionIds);
+      const auctionIds = [...new Set(userTeams.map((t) => t.auction_id))].filter(Boolean);
+      const auctions = await fetchAuctions(auctionIds);
       const auctionMap = {};
-      (supabaseAuctions || []).forEach((a) => {
+      (auctions || []).forEach((a) => {
         auctionMap[a.id] = a;
       });
 
-      const sessions = supabaseTeams.map((teamData) => {
+      const sessions = userTeams.map((teamData) => {
         const auctionData = auctionMap[teamData.auction_id];
         const totalBudget = toFiniteNumber(auctionData?.settings?.budget, 120);
         const spent = computeTeamSpent({
@@ -280,20 +267,14 @@ export default function RoomHub({ initialTab }) {
       const matchesSearch =
         room.roomId.toLowerCase().includes(searchQuery.toLowerCase()) ||
         room.hostName.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesMode = filterMode === "all" || room.auctionType === filterMode;
-      return matchesServer && matchesSearch && matchesMode;
+      return matchesServer && matchesSearch;
     });
-  }, [publicRooms, selectedServer, searchQuery, filterMode]);
+  }, [publicRooms, selectedServer, searchQuery]);
 
   const serverRoomCount = useMemo(
     () => publicRooms.filter((room) => room.server === selectedServer).length,
     [publicRooms, selectedServer]
   );
-
-  const filteredHistory = useMemo(() => {
-    if (historyFilter === "all") return historyData;
-    return historyData.filter((session) => session.server === historyFilter);
-  }, [historyData, historyFilter]);
 
   const handleDeleteHistory = async () => {
     const session = sessionToDelete;
@@ -363,7 +344,10 @@ export default function RoomHub({ initialTab }) {
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user) {
+      setError("Please sign in with Google or continue as a Guest first.");
+      return;
+    }
     setIsSubmitting(true);
     setError("");
 
@@ -429,147 +413,106 @@ export default function RoomHub({ initialTab }) {
     }
   };
 
+  const activeFranchise = TEAMS.find((t) => t.id === selectedTeam);
+
   return (
-    <main className="relative min-h-screen bg-[#060606] flex flex-col items-center pt-4 sm:pt-8 px-3 sm:px-6 font-sans text-white overflow-x-hidden">
-      {/* Background Ambience */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[10%] -left-[10%] w-[45%] h-[45%] bg-orange-700/15 blur-[140px] rounded-full" />
-        <div className="absolute -bottom-[10%] -right-[10%] w-[45%] h-[45%] bg-blue-700/10 blur-[140px] rounded-full" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#ffffff05_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
-      </div>
-
-      {/* Top Header Navigation */}
-      <div className="w-full max-w-5xl flex items-center justify-between gap-3 mb-6 z-10 relative">
-        <Link
-          to="/"
-          className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-gray-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] px-3 py-2 rounded-xl border border-white/10 transition-colors"
-        >
-          <ChevronLeft size={16} />
-          <span>Back to Home</span>
-        </Link>
-
-        <div className="flex items-center gap-2">
-          {availableServers.length > 1 && (
-            <ServerSwitcher
-              servers={availableServers}
-              value={selectedServer}
-              onChange={handleServerChange}
-            />
-          )}
-
-          {user && (
-            <div className="flex items-center gap-2 bg-white/[0.04] border border-white/10 pl-3 pr-2 py-1.5 rounded-xl">
-              <span className="text-[11px] font-bold text-gray-300 max-w-[120px] truncate">
-                {user.displayName || "Manager"}
-              </span>
-              <button
-                type="button"
-                onClick={logout}
-                className="text-[10px] text-gray-500 hover:text-orange-400 font-bold uppercase tracking-wider ml-1"
-                title="Sign Out"
-              >
-                Logout
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Main Hub Container */}
-      <div className="w-full max-w-5xl z-10 relative mb-12">
-        <div className="bg-[#0e0e0e] border border-white/10 rounded-3xl sm:rounded-[2.2rem] p-4 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.6)] relative overflow-hidden">
-          {/* Subtle Orange Accent Glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-gradient-to-b from-[#ff5500]/10 to-transparent blur-2xl pointer-events-none" />
-
-          {/* Segmented Tab Bar */}
-          <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-6 gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full sm:w-auto scrollbar-none py-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("new");
-                  setSearchParams({ tab: "new" });
-                }}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
-                  activeTab === "new"
-                    ? "bg-[#ff5500] text-white shadow-[0_4px_16px_rgba(255,85,0,0.4)]"
-                    : "bg-white/[0.03] text-gray-400 hover:text-white hover:bg-white/[0.06] border border-white/5"
-                }`}
-              >
-                <PlusCircle size={15} />
-                <span>Create Room</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("join");
-                  setSearchParams({ tab: "join" });
-                }}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
-                  activeTab === "join"
-                    ? "bg-[#ff5500] text-white shadow-[0_4px_16px_rgba(255,85,0,0.4)]"
-                    : "bg-white/[0.03] text-gray-400 hover:text-white hover:bg-white/[0.06] border border-white/5"
-                }`}
-              >
-                <Hash size={15} />
-                <span>Join with Code</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("lobbies");
-                  setSearchParams({ tab: "lobbies" });
-                }}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
-                  activeTab === "lobbies"
-                    ? "bg-[#ff5500] text-white shadow-[0_4px_16px_rgba(255,85,0,0.4)]"
-                    : "bg-white/[0.03] text-gray-400 hover:text-white hover:bg-white/[0.06] border border-white/5"
-                }`}
-              >
-                <Users size={15} />
-                <span>Public Lobbies</span>
-                {serverRoomCount > 0 && (
-                  <span className="text-[10px] font-mono font-bold bg-white/10 px-1.5 py-0.5 rounded-full text-white">
-                    {serverRoomCount}
-                  </span>
-                )}
-              </button>
-
-              {user && (
+    <div className="min-h-screen bg-[#060B19] text-[#F8FAFC] flex flex-col font-sans">
+      <Navbar
+        rightSlot={
+          <div className="flex items-center gap-2">
+            {availableServers.length > 1 && (
+              <ServerSwitcher
+                servers={availableServers}
+                value={selectedServer}
+                onChange={handleServerChange}
+              />
+            )}
+            {user && (
+              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0B1224] px-3 py-1.5">
+                <span className="text-xs font-semibold text-slate-200 max-w-[110px] truncate">
+                  {user.displayName || "Manager"}
+                </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveTab("history");
-                    setSearchParams({ tab: "history" });
-                  }}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer ${
-                    activeTab === "history"
-                      ? "bg-[#ff5500] text-white shadow-[0_4px_16px_rgba(255,85,0,0.4)]"
-                      : "bg-white/[0.03] text-gray-400 hover:text-white hover:bg-white/[0.06] border border-white/5"
-                  }`}
+                  onClick={logout}
+                  className="text-slate-400 hover:text-[#F5C451] transition-colors cursor-pointer"
+                  title="Sign Out"
                 >
-                  <History size={15} />
-                  <span>My History</span>
+                  <LogOut size={14} />
                 </button>
-              )}
-            </div>
+              </div>
+            )}
+          </div>
+        }
+      />
+
+      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 py-8 sm:py-10">
+        {/* Page Heading */}
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
+              Command Center
+            </span>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase text-white mt-0.5">
+              Auction Room Hub
+            </h1>
           </div>
 
-          {/* Not signed in banner if creating or joining */}
+          {/* Segmented Tab Navigation */}
+          <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#0B1224] p-1 overflow-x-auto">
+            {[
+              { id: "new", label: "Create", icon: PlusCircle },
+              { id: "join", label: "Join", icon: Hash },
+              { id: "lobbies", label: "Public", icon: Users, count: serverRoomCount },
+              ...(user ? [{ id: "history", label: "History", icon: History }] : []),
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setSearchParams({ tab: tab.id });
+                  }}
+                  className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    active
+                      ? "bg-[#D4AF37] text-[#060B19]"
+                      : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
+                  }`}
+                >
+                  <Icon size={14} />
+                  <span>{tab.label}</span>
+                  {tab.count > 0 && (
+                    <span
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                        active ? "bg-[#060B19]/15 text-[#060B19]" : "bg-white/10 text-white"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-white/[0.08] bg-[#0B1224] p-5 sm:p-7 shadow-xl">
+          {/* Sign-in Prompt */}
           {!user && (
-            <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-orange-500/10 via-amber-500/5 to-transparent border border-orange-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="mb-6 p-4 rounded-xl bg-[#101A33]/70 border border-[#D4AF37]/25 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0">
-                  <LogIn size={20} />
+                <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/30 flex items-center justify-center text-[#F5C451] shrink-0">
+                  <LogIn size={18} />
                 </div>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-black uppercase text-white tracking-wide">
-                    Sign in to Save Your Squads & History
+                  <h4 className="text-sm font-bold text-white">
+                    Sign in to Host or Join
                   </h4>
-                  <p className="text-[11px] text-gray-400">
-                    Quickly log in with Google or start immediately with Guest Access.
+                  <p className="text-xs text-slate-400">
+                    Use Google to save your auction history, or enter instantly as a Guest.
                   </p>
                 </div>
               </div>
@@ -579,7 +522,7 @@ export default function RoomHub({ initialTab }) {
                   type="button"
                   onClick={handleGoogleSignIn}
                   disabled={isSubmitting}
-                  className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white text-black hover:bg-gray-100 text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow"
+                  className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white text-[#060B19] hover:bg-slate-100 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <svg viewBox="0 0 24 24" width="14" height="14">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
@@ -594,7 +537,7 @@ export default function RoomHub({ initialTab }) {
                   <button
                     type="button"
                     onClick={() => setIsGuestMode(true)}
-                    className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 text-xs font-bold uppercase tracking-wider transition-all"
+                    className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-[#060B19] hover:bg-white/5 border border-white/15 text-slate-200 text-xs font-semibold transition-all cursor-pointer"
                   >
                     Guest
                   </button>
@@ -602,17 +545,17 @@ export default function RoomHub({ initialTab }) {
                   <form onSubmit={handleGuestSignIn} className="flex items-center gap-1.5">
                     <input
                       type="text"
-                      placeholder="Manager Name"
+                      placeholder="Manager name"
                       value={guestName}
                       onChange={(e) => setGuestName(e.target.value)}
-                      className="w-28 px-2.5 py-1.5 rounded-lg bg-black border border-white/20 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
+                      className="w-32 px-3 py-1.5 rounded-lg bg-[#060B19] border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#D4AF37]"
                     />
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="px-2.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold"
+                      className="px-3 py-1.5 rounded-lg bg-[#D4AF37] hover:bg-[#F5C451] text-[#060B19] text-xs font-bold cursor-pointer"
                     >
-                      OK
+                      Go
                     </button>
                   </form>
                 )}
@@ -621,7 +564,7 @@ export default function RoomHub({ initialTab }) {
           )}
 
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-medium">
+            <div className="mb-5 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-medium">
               {error}
             </div>
           )}
@@ -629,17 +572,16 @@ export default function RoomHub({ initialTab }) {
           {/* TAB 1: CREATE ROOM */}
           {activeTab === "new" && (
             <form onSubmit={handleFormSubmit} className="space-y-6">
-              {/* Franchise Selector */}
               <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-gray-400">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                     1. Select Your Franchise
                   </span>
-                  <span className="text-[10px] text-orange-400 font-bold uppercase tracking-wider">
-                    {TEAMS.find((t) => t.id === selectedTeam)?.name || selectedTeam}
+                  <span className="text-xs font-semibold text-[#F5C451]">
+                    {activeFranchise?.name || selectedTeam}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                   {TEAMS.map((team) => {
                     const isSelected = selectedTeam === team.id;
                     return (
@@ -647,198 +589,160 @@ export default function RoomHub({ initialTab }) {
                         key={team.id}
                         type="button"
                         onClick={() => setSelectedTeam(team.id)}
-                        className={`p-2.5 rounded-2xl border text-left transition-all flex items-center gap-2.5 cursor-pointer relative ${
+                        className={`p-3 rounded-xl border text-left transition-all flex items-center gap-3 cursor-pointer relative ${
                           isSelected
-                            ? "bg-white/[0.08] border-[#ff5500] shadow-[0_0_15px_rgba(255,85,0,0.25)]"
-                            : "bg-white/[0.02] border-white/5 hover:border-white/15 hover:bg-white/[0.04]"
+                            ? "bg-[#101A33] border-[#D4AF37] shadow-[0_0_0_1px_rgba(212,175,55,0.3)]"
+                            : "bg-[#060B19]/60 border-white/[0.07] hover:border-white/20"
                         }`}
                       >
                         <div
-                          className="w-9 h-9 rounded-xl flex items-center justify-center p-1 shrink-0"
-                          style={{ backgroundColor: team.color ? `${team.color}25` : "#ffffff15" }}
+                          className="w-9 h-9 rounded-lg flex items-center justify-center p-1.5 shrink-0"
+                          style={{
+                            backgroundColor: `${team.hex}22`,
+                            border: `1px solid ${team.hex}45`,
+                          }}
                         >
                           <img
                             src={team.logo}
                             alt={team.name}
-                            className="w-7 h-7 object-contain drop-shadow"
+                            className="w-full h-full object-contain"
                             loading="lazy"
                           />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs font-black uppercase text-white truncate">
-                            {team.id}
-                          </div>
-                          <div className="text-[10px] text-gray-400 font-medium truncate">
-                            ₹120 Cr
-                          </div>
+                          <div className="text-xs font-bold text-white truncate">{team.id}</div>
+                          <div className="text-[11px] font-mono text-slate-400">₹120 Cr</div>
                         </div>
-                        {isSelected && (
-                          <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#ff5500] shadow-[0_0_8px_#ff5500]" />
-                        )}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Rules & Hosting Mode Settings */}
               <div className="space-y-3">
-                {/* Auction Format */}
-                <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">
+                <div className="p-4 rounded-xl bg-[#060B19]/60 border border-white/[0.07]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                       2. Auction Format
                     </span>
-                    <span className="text-[10px] text-orange-400 font-bold uppercase tracking-wider">
+                    <span className="text-xs font-medium text-[#F5C451]">
                       {auctionType === "mega"
-                        ? "IPL Mega Auction • ₹120 Cr • Custom Retentions"
+                        ? "Mega Auction • ₹120 Cr • Custom Retentions"
                         : auctionType === "mini"
                         ? "Mini Auction • ₹120 Cr • Squad Releases"
                         : auctionType === "sprint8"
-                        ? "Sprint (8 Teams) • Max 8 Participants • Fresh Auction"
-                        : "Sprint (5 Teams) • Max 5 Participants • Fresh Auction"}
+                        ? "Sprint (8 Teams) • Fresh Auction"
+                        : "Sprint (5 Teams) • Fresh Auction"}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setAuctionType("mega")}
-                      className={`p-3 rounded-xl text-left transition-all cursor-pointer border ${
-                        auctionType === "mega"
-                          ? "bg-orange-500/15 text-white border-orange-500/50 shadow-[0_0_15px_rgba(255,85,0,0.2)]"
-                          : "bg-white/[0.02] text-gray-400 hover:text-white border-white/5 hover:bg-white/[0.05]"
-                      }`}
-                    >
-                      <div className="text-[11px] font-black uppercase tracking-wide text-white">Mega Auction</div>
-                      <div className="text-[9px] text-gray-400 mt-0.5">₹120 Cr • 10 Teams • Retain 6</div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAuctionType("mini")}
-                      className={`p-3 rounded-xl text-left transition-all cursor-pointer border ${
-                        auctionType === "mini"
-                          ? "bg-orange-500/15 text-white border-orange-500/50 shadow-[0_0_15px_rgba(255,85,0,0.2)]"
-                          : "bg-white/[0.02] text-gray-400 hover:text-white border-white/5 hover:bg-white/[0.05]"
-                      }`}
-                    >
-                      <div className="text-[11px] font-black uppercase tracking-wide text-white">Mini Auction</div>
-                      <div className="text-[9px] text-gray-400 mt-0.5">₹120 Cr • 10 Teams • Releases</div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAuctionType("sprint8")}
-                      className={`p-3 rounded-xl text-left transition-all cursor-pointer border ${
-                        auctionType === "sprint8"
-                          ? "bg-orange-500/15 text-white border-orange-500/50 shadow-[0_0_15px_rgba(255,85,0,0.2)]"
-                          : "bg-white/[0.02] text-gray-400 hover:text-white border-white/5 hover:bg-white/[0.05]"
-                      }`}
-                    >
-                      <div className="text-[11px] font-black uppercase tracking-wide text-white">Sprint (8 Teams)</div>
-                      <div className="text-[9px] text-gray-400 mt-0.5">Max 8 Teams • Fresh Auction</div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAuctionType("sprint5")}
-                      className={`p-3 rounded-xl text-left transition-all cursor-pointer border ${
-                        auctionType === "sprint5"
-                          ? "bg-orange-500/15 text-white border-orange-500/50 shadow-[0_0_15px_rgba(255,85,0,0.2)]"
-                          : "bg-white/[0.02] text-gray-400 hover:text-white border-white/5 hover:bg-white/[0.05]"
-                      }`}
-                    >
-                      <div className="text-[11px] font-black uppercase tracking-wide text-white">Sprint (5 Teams)</div>
-                      <div className="text-[9px] text-gray-400 mt-0.5">Max 5 Teams • Fresh Auction</div>
-                    </button>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {[
+                      { id: "mega", title: "Mega Auction", sub: "10 Teams • Retain 6" },
+                      { id: "mini", title: "Mini Auction", sub: "10 Teams • Releases" },
+                      { id: "sprint8", title: "Sprint 8", sub: "Max 8 • Fresh Pool" },
+                      { id: "sprint5", title: "Sprint 5", sub: "Max 5 • Fresh Pool" },
+                    ].map((fmt) => (
+                      <button
+                        key={fmt.id}
+                        type="button"
+                        onClick={() => setAuctionType(fmt.id)}
+                        className={`p-3 rounded-xl text-left transition-all cursor-pointer border ${
+                          auctionType === fmt.id
+                            ? "bg-[#101A33] text-white border-[#D4AF37]"
+                            : "bg-[#0B1224] text-slate-400 hover:text-white border-white/[0.07]"
+                        }`}
+                      >
+                        <div className="text-xs font-bold text-white">{fmt.title}</div>
+                        <div className="text-[11px] text-slate-400 mt-0.5">{fmt.sub}</div>
+                      </button>
+                    ))}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Hosting Mode */}
-                <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-gray-400 block mb-2">
-                    3. Connection Mode
-                  </span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setHostingType("cloud")}
-                      className={`py-2 px-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all text-center flex items-center justify-center gap-1 ${
-                        hostingType === "cloud"
-                          ? "bg-blue-600/30 text-blue-300 border border-blue-500/40"
-                          : "text-gray-400 hover:text-white"
-                      }`}
-                    >
-                      <Globe size={12} />
-                      <span>Cloud Online</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHostingType("hotspot")}
-                      className={`py-2 px-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all text-center flex items-center justify-center gap-1 ${
-                        hostingType === "hotspot"
-                          ? "bg-orange-500/30 text-orange-300 border border-orange-500/40"
-                          : "text-gray-400 hover:text-white"
-                      }`}
-                    >
-                      <Radio size={12} />
-                      <span>Hotspot Wi-Fi</span>
-                    </button>
+                  <div className="p-4 rounded-xl bg-[#060B19]/60 border border-white/[0.07]">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2.5">
+                      3. Connection Mode
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setHostingType("cloud")}
+                        className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
+                          hostingType === "cloud"
+                            ? "bg-[#1D4ED8]/20 text-blue-300 border-[#3B82F6]/40"
+                            : "bg-[#0B1224] text-slate-400 hover:text-white border-white/[0.06]"
+                        }`}
+                      >
+                        <Globe size={14} />
+                        <span>Cloud Online</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHostingType("hotspot")}
+                        className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
+                          hostingType === "hotspot"
+                            ? "bg-[#D4AF37]/15 text-[#F5C451] border-[#D4AF37]/40"
+                            : "bg-[#0B1224] text-slate-400 hover:text-white border-white/[0.06]"
+                        }`}
+                      >
+                        <Radio size={14} />
+                        <span>Hotspot Wi-Fi</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
 
-                {/* Visibility */}
-                <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-gray-400 block mb-2">
-                    4. Room Visibility
-                  </span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setIsPublicRoom(true)}
-                      className={`py-2 px-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all text-center ${
-                        isPublicRoom
-                          ? "bg-white/15 text-white border border-white/20"
-                          : "text-gray-400 hover:text-white"
-                      }`}
-                    >
-                      Public
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsPublicRoom(false)}
-                      className={`py-2 px-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all text-center ${
-                        !isPublicRoom
-                          ? "bg-white/15 text-white border border-white/20"
-                          : "text-gray-400 hover:text-white"
-                      }`}
-                    >
-                      Private
-                    </button>
+                  <div className="p-4 rounded-xl bg-[#060B19]/60 border border-white/[0.07]">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2.5">
+                      4. Room Visibility
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsPublicRoom(true)}
+                        className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+                          isPublicRoom
+                            ? "bg-white/10 text-white border-white/25"
+                            : "bg-[#0B1224] text-slate-400 hover:text-white border-white/[0.06]"
+                        }`}
+                      >
+                        Public Lobby
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsPublicRoom(false)}
+                        className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+                          !isPublicRoom
+                            ? "bg-white/10 text-white border-white/25"
+                            : "bg-[#0B1224] text-slate-400 hover:text-white border-white/[0.06]"
+                        }`}
+                      >
+                        Private Invite
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-              {/* COLLAPSIBLE HOTSPOT MODE STEPS ACCORDION */}
               <LocalPlayRoadmap
                 collapsible={true}
                 defaultOpen={false}
                 onSelectOfflineMode={() => setHostingType("hotspot")}
               />
 
-              {/* Submit CTA Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-14 rounded-2xl bg-gradient-to-r from-[#ff5500] to-[#ff7722] hover:brightness-110 active:scale-[0.99] text-white font-black text-sm uppercase tracking-widest shadow-[0_10px_30px_rgba(255,85,0,0.35)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full h-13 rounded-xl bg-[#D4AF37] hover:bg-[#F5C451] active:scale-[0.99] text-[#060B19] font-bold text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 size={18} className="animate-spin" />
-                    <span>Spinning up room...</span>
+                    <Loader2 size={17} className="animate-spin" />
+                    <span>Creating Room...</span>
                   </>
                 ) : (
                   <>
-                    <span>Launch Auction Room as {selectedTeam} Manager</span>
+                    <span>Launch Auction Room as {selectedTeam}</span>
                     <ArrowRight size={16} />
                   </>
                 )}
@@ -848,39 +752,37 @@ export default function RoomHub({ initialTab }) {
 
           {/* TAB 2: JOIN WITH CODE */}
           {activeTab === "join" && (
-            <form onSubmit={handleFormSubmit} className="space-y-6 max-w-xl mx-auto py-4">
+            <form onSubmit={handleFormSubmit} className="space-y-6 max-w-lg mx-auto py-4">
               <div className="text-center">
-                <div className="w-12 h-12 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-400 mx-auto mb-3">
-                  <Hash size={24} />
+                <div className="w-12 h-12 rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center text-[#F5C451] mx-auto mb-3">
+                  <Hash size={22} />
                 </div>
-                <h3 className="text-lg font-black uppercase text-white tracking-wide">
-                  Enter Auction Room Code
+                <h3 className="font-display text-2xl font-extrabold uppercase text-white">
+                  Enter Room Code
                 </h3>
-                <p className="text-xs text-gray-400 mt-1">
-                  Ask the host for their 6-character room code or connect via hotspot code.
+                <p className="text-xs text-slate-400 mt-1">
+                  Enter the 6-character cloud code or hotspot room identifier shared by the host.
                 </p>
               </div>
 
-              <div>
-                <input
-                  type="text"
-                  maxLength={16}
-                  placeholder="e.g. 7K2M9P or HOTSPOT-ABCD"
-                  value={roomCode}
-                  onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-                  className="w-full h-14 rounded-2xl bg-black/60 border border-white/15 px-4 text-center text-xl font-mono font-bold tracking-[0.2em] text-white uppercase placeholder-gray-600 focus:outline-none focus:border-orange-500 shadow-inner"
-                />
-              </div>
+              <input
+                type="text"
+                maxLength={16}
+                placeholder="e.g. 7K2M9P or HOTSPOT-ABCD"
+                value={roomCode}
+                onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
+                className="w-full h-14 rounded-xl bg-[#060B19] border border-white/15 px-4 text-center text-lg font-mono font-bold tracking-[0.2em] text-white uppercase placeholder-slate-600 focus:outline-none focus:border-[#D4AF37]"
+              />
 
               <button
                 type="submit"
                 disabled={isSubmitting || !roomCode.trim()}
-                className="w-full h-13 rounded-2xl bg-gradient-to-r from-[#ff5500] to-[#ff7722] hover:brightness-110 active:scale-[0.99] text-white font-black text-xs uppercase tracking-widest shadow-[0_8px_25px_rgba(255,85,0,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full h-12 rounded-xl bg-[#D4AF37] hover:bg-[#F5C451] active:scale-[0.99] text-[#060B19] font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
-                    <span>Entering Auction...</span>
+                    <span>Joining Room...</span>
                   </>
                 ) : (
                   <>
@@ -890,9 +792,7 @@ export default function RoomHub({ initialTab }) {
                 )}
               </button>
 
-              <div className="pt-2">
-                <LocalPlayRoadmap collapsible={true} defaultOpen={false} />
-              </div>
+              <LocalPlayRoadmap collapsible={true} defaultOpen={false} />
             </form>
           )}
 
@@ -900,46 +800,43 @@ export default function RoomHub({ initialTab }) {
           {activeTab === "lobbies" && (
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div className="relative w-full sm:w-64">
+                <div className="relative w-full sm:w-72">
+                  <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                   <input
                     type="text"
-                    placeholder="Search by Room ID or Host..."
+                    placeholder="Search room code or host..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-orange-500"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#060B19] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#D4AF37]"
                   />
                 </div>
-                <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                  <button
-                    type="button"
-                    onClick={() => fetchPublicLobbies(true)}
-                    disabled={lobbiesLoading}
-                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-400 hover:text-white transition-colors"
-                    title="Refresh Lobbies"
-                  >
-                    <RefreshCw size={14} className={lobbiesLoading ? "animate-spin" : ""} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => fetchPublicLobbies(true)}
+                  disabled={lobbiesLoading}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#101A33] hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  <RefreshCw size={13} className={lobbiesLoading ? "animate-spin" : ""} />
+                  <span>Refresh</span>
+                </button>
               </div>
 
               {lobbiesLoading ? (
-                <div className="py-12 flex flex-col items-center justify-center text-gray-500 gap-2">
-                  <Loader2 size={24} className="animate-spin text-orange-500" />
-                  <span className="text-xs font-bold uppercase tracking-wider">
-                    Scanning active hubs...
-                  </span>
+                <div className="py-14 flex flex-col items-center justify-center text-slate-400 gap-2">
+                  <Loader2 size={22} className="animate-spin text-[#D4AF37]" />
+                  <span className="text-xs font-medium">Loading public lobbies...</span>
                 </div>
               ) : filteredPublicRooms.length === 0 ? (
-                <div className="py-12 text-center text-gray-500 border border-dashed border-white/10 rounded-2xl">
-                  <p className="text-xs font-bold uppercase tracking-wider mb-2">
-                    No active public lobbies on {selectedServer} server
+                <div className="py-14 text-center border border-dashed border-white/10 rounded-xl">
+                  <p className="text-xs text-slate-400 mb-3">
+                    No active public lobbies on the {selectedServer} server right now.
                   </p>
                   <button
                     type="button"
                     onClick={() => setActiveTab("new")}
-                    className="px-4 py-2 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30 text-xs font-black uppercase tracking-wider hover:bg-orange-500/30"
+                    className="px-4 py-2 rounded-xl bg-[#D4AF37] hover:bg-[#F5C451] text-[#060B19] text-xs font-bold cursor-pointer"
                   >
-                    Create the First Room
+                    Create a Room
                   </button>
                 </div>
               ) : (
@@ -947,35 +844,40 @@ export default function RoomHub({ initialTab }) {
                   {filteredPublicRooms.map((room) => (
                     <div
                       key={room.roomId}
-                      className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/15 transition-all flex flex-col justify-between gap-3"
+                      className="p-4 rounded-xl bg-[#060B19]/70 border border-white/[0.08] hover:border-[#D4AF37]/35 transition-all flex flex-col justify-between gap-3"
                     >
                       <div className="flex items-center justify-between">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-black uppercase text-white font-mono">
+                            <span className="text-sm font-bold text-white font-mono">
                               #{room.roomId}
                             </span>
-                            <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#D4AF37]/10 text-[#F5C451] border border-[#D4AF37]/25">
                               {room.auctionType}
                             </span>
                           </div>
-                          <span className="text-[10px] text-gray-400 font-medium">
+                          <span className="text-xs text-slate-400 block mt-0.5">
                             Host: {room.hostName}
                           </span>
                         </div>
-                        <div className="text-right">
-                          <span className="text-xs font-black text-emerald-400 flex items-center gap-1 justify-end">
-                            <Users size={12} />
-                            <span>{room.players.length}/{room.auctionType === 'sprint5' ? 5 : room.auctionType === 'sprint8' ? 8 : 10}</span>
+                        <span className="text-xs font-mono font-semibold text-emerald-400 flex items-center gap-1">
+                          <Users size={13} />
+                          <span>
+                            {room.players.length}/
+                            {room.auctionType === "sprint5"
+                              ? 5
+                              : room.auctionType === "sprint8"
+                              ? 8
+                              : 10}
                           </span>
-                        </div>
+                        </span>
                       </div>
 
                       <button
                         type="button"
                         onClick={async () => {
                           if (!user) {
-                            setError("Please sign in or enter guest name above to join");
+                            setError("Please sign in or enter a guest name above to join.");
                             return;
                           }
                           try {
@@ -989,9 +891,9 @@ export default function RoomHub({ initialTab }) {
                             setError(err.message || "Failed to join room.");
                           }
                         }}
-                        className="w-full py-2 rounded-xl bg-white/5 hover:bg-orange-500 text-white hover:text-black font-black text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full py-2.5 rounded-xl bg-[#101A33] hover:bg-[#D4AF37] text-white hover:text-[#060B19] font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <span>Join Room</span>
+                        <span>Join Lobby</span>
                         <ChevronRight size={14} />
                       </button>
                     </div>
@@ -1005,75 +907,89 @@ export default function RoomHub({ initialTab }) {
           {activeTab === "history" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase tracking-wider text-gray-400">
-                  Your Past Auctions
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Past Auctions
                 </span>
                 <button
                   type="button"
                   onClick={() => fetchHistory(true)}
                   disabled={historyLoading}
-                  className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#101A33] hover:bg-white/10 text-xs font-semibold text-slate-300 cursor-pointer"
                 >
-                  <RefreshCw size={13} className={historyLoading ? "animate-spin" : ""} />
+                  <RefreshCw size={12} className={historyLoading ? "animate-spin" : ""} />
+                  <span>Refresh</span>
                 </button>
               </div>
 
+              {historyError && (
+                <p className="text-xs text-red-400">{historyError}</p>
+              )}
+
               {historyLoading ? (
-                <div className="py-12 flex justify-center text-gray-500">
-                  <Loader2 size={24} className="animate-spin text-orange-500" />
+                <div className="py-12 flex justify-center">
+                  <Loader2 size={22} className="animate-spin text-[#D4AF37]" />
                 </div>
-              ) : filteredHistory.length === 0 ? (
-                <div className="py-12 text-center text-gray-500 border border-dashed border-white/10 rounded-2xl">
-                  <p className="text-xs font-bold uppercase tracking-wider">
-                    No auction history recorded yet
-                  </p>
+              ) : historyData.length === 0 ? (
+                <div className="py-12 text-center border border-dashed border-white/10 rounded-xl">
+                  <p className="text-xs text-slate-400">No auction history recorded yet.</p>
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  {filteredHistory.map((session) => {
+                  {historyData.map((session) => {
                     const isExpanded = expandedSession === session.id;
                     return (
                       <div
                         key={session.id}
-                        className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5 space-y-2"
+                        className="p-4 rounded-xl bg-[#060B19]/70 border border-white/[0.08] space-y-2"
                       >
-                        <div
-                          className="flex items-center justify-between cursor-pointer"
-                          onClick={() => setExpandedSession(isExpanded ? null : session.id)}
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="text-xs font-black uppercase text-white font-mono">
-                              #{session.roomId}
-                            </span>
-                            <span className="text-[10px] text-gray-400">
-                              {session.teamName} • {session.date}
-                            </span>
+                        <div className="flex items-center justify-between gap-3">
+                          <div
+                            className="flex-1 flex items-center justify-between cursor-pointer min-w-0"
+                            onClick={() => setExpandedSession(isExpanded ? null : session.id)}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="text-xs font-bold text-white font-mono">
+                                #{session.roomId}
+                              </span>
+                              <span className="text-xs text-slate-400 truncate">
+                                {session.teamName} • {session.date}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <span className="text-xs font-semibold text-[#F5C451] font-mono">
+                                {session.squad.length} Players
+                              </span>
+                              <ChevronDown
+                                size={14}
+                                className={`text-slate-400 transition-transform ${
+                                  isExpanded ? "rotate-180" : ""
+                                }`}
+                              />
+                            </div>
                           </div>
-                          <div className="flex items-center gap-3">
-                            <span className="text-xs font-bold text-orange-400">
-                              {session.squad.length} Players
-                            </span>
-                            <ChevronDown
-                              size={14}
-                              className={`text-gray-500 transition-transform ${
-                                isExpanded ? "rotate-180" : ""
-                              }`}
-                            />
-                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setSessionToDelete(session)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                            title="Delete history entry"
+                          >
+                            <Trash2 size={14} />
+                          </button>
                         </div>
 
                         {isExpanded && (
-                          <div className="pt-3 border-t border-white/5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          <div className="pt-3 border-t border-white/[0.06] grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {session.squad.map((p) => (
                               <div
                                 key={p.id}
-                                className="p-2 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between text-[11px]"
+                                className="p-2.5 rounded-lg bg-[#0B1224] border border-white/[0.06] flex items-center justify-between text-xs"
                               >
-                                <span className="font-bold text-white truncate mr-1">
+                                <span className="font-medium text-white truncate mr-2">
                                   {p.name}
                                 </span>
-                                <span className="text-gray-400 font-mono shrink-0">
-                                  {p.bid ? `₹${p.bid}L` : "Base"}
+                                <span className="text-[#F5C451] font-mono shrink-0">
+                                  {p.bid != null ? `₹${formatCrores(p.bid)}Cr` : "Base"}
                                 </span>
                               </div>
                             ))}
@@ -1087,9 +1003,19 @@ export default function RoomHub({ initialTab }) {
             </div>
           )}
         </div>
-      </div>
+      </main>
+
+      <ConfirmDialog
+        isOpen={!!sessionToDelete}
+        title="Delete Auction History?"
+        description="This will remove the saved session and its team snapshot from your history."
+        detail={sessionToDelete ? `Room #${sessionToDelete.roomId} • ${sessionToDelete.teamName}` : ""}
+        confirmLabel="Delete"
+        onConfirm={handleDeleteHistory}
+        onCancel={() => setSessionToDelete(null)}
+      />
 
       <Footer />
-    </main>
+    </div>
   );
 }

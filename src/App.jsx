@@ -29,8 +29,8 @@ const CookieConsent        = lazy(() => import('./components/CookieConsent'))
 
 // ── Minimal inline fallback — no extra bundle cost ───────────────────────────
 const PageFallback = () => (
-  <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-    <div className="w-8 h-8 border-2 border-orange-500/30 border-t-orange-500 rounded-full animate-spin" />
+  <div className="min-h-screen bg-[#060B19] flex items-center justify-center">
+    <div className="w-7 h-7 border-2 border-[#D4AF37]/25 border-t-[#D4AF37] rounded-full animate-spin" />
   </div>
 )
 
@@ -43,7 +43,7 @@ function App() {
         <ConnectionAlertProvider>
           <AuthProvider>
             <AuctionProvider>
-              <div className="min-h-screen bg-ipl-dark text-white">
+              <div className="min-h-screen bg-[#060B19] text-[#F8FAFC] selection:bg-[#D4AF37]/30 selection:text-white">
                 {/* Modals are not needed on first paint — lazy load them */}
                 <Suspense fallback={null}>
                   <ConnectionAlertModal />

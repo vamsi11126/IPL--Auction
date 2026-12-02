@@ -9,8 +9,97 @@ app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
 // Neon SQL client — uses the DATABASE_URL env var
 const sql = neon(process.env.DATABASE_URL);
 
-/* ─────────────────────────── Health ─────────────────────────── */
+/* ─────────────────────────── Health & Keep-Alive ────────────── */
 app.get('/health', (_req, res) => res.json({ ok: true }));
+
+function getSupabaseRestConfig() {
+  const rawUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+  const apiKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    '';
+
+  if (!rawUrl || !apiKey) return null;
+
+  const baseUrl = rawUrl.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+  return { baseUrl, apiKey: apiKey.trim() };
+}
+
+async function handleKeepAlive(_req, res) {
+  const startedAt = Date.now();
+  const result = {
+    ok: true,
+    service: 'crick-auction-api',
+    timestamp: new Date().toISOString(),
+    database: { ok: false },
+    supabase: { configured: false },
+  };
+
+  try {
+    const dbStart = Date.now();
+    const [row] = await sql`SELECT 1 AS alive, NOW() AS server_time`;
+    result.database = {
+      ok: row?.alive === 1,
+      latencyMs: Date.now() - dbStart,
+      serverTime: row?.server_time || null,
+    };
+  } catch (err) {
+    console.error('[api] keepalive database error', err);
+    return res.status(500).json({
+      ...result,
+      ok: false,
+      error: err.message,
+    });
+  }
+
+  const sbConfig = getSupabaseRestConfig();
+  if (sbConfig) {
+    result.supabase.configured = true;
+    const sbStart = Date.now();
+    try {
+      const sbRes = await fetch(`${sbConfig.baseUrl}/rest/v1/auctions?select=id&limit=1`, {
+        method: 'GET',
+        headers: {
+          apikey: sbConfig.apiKey,
+          Authorization: `Bearer ${sbConfig.apiKey}`,
+        },
+        signal: AbortSignal.timeout(5000),
+      });
+
+      result.supabase = {
+        configured: true,
+        ok: sbRes.status < 500,
+        status: sbRes.status,
+        latencyMs: Date.now() - sbStart,
+      };
+
+      if (sbRes.status >= 500) {
+        result.ok = false;
+        return res.status(503).json(result);
+      }
+    } catch (sbErr) {
+      console.error('[api] keepalive supabase error', sbErr);
+      result.supabase = {
+        configured: true,
+        ok: false,
+        error: sbErr.message,
+        latencyMs: Date.now() - sbStart,
+      };
+      result.ok = false;
+      return res.status(503).json(result);
+    }
+  }
+
+  result.totalLatencyMs = Date.now() - startedAt;
+  return res.json(result);
+}
+
+// Combined backend + database keep-alive endpoint for UptimeRobot
+app.get('/api/keepalive', handleKeepAlive);
+app.get('/keepalive', handleKeepAlive);
 
 /* ─────────────────────────── AUCTIONS ───────────────────────── */
 

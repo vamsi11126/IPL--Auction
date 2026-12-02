@@ -28,51 +28,46 @@ export default function CookieConsent() {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.95 }}
+          initial={{ opacity: 0, y: 16, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.95 }}
-          transition={{ duration: 0.3 }}
-          className="fixed bottom-6 left-4 right-4 sm:right-auto sm:left-6 sm:max-w-sm z-[100] pointer-events-auto"
+          exit={{ opacity: 0, y: 16, scale: 0.97 }}
+          transition={{ duration: 0.25 }}
+          className="fixed bottom-5 left-4 right-4 sm:right-auto sm:left-5 sm:max-w-sm z-[100] pointer-events-auto"
         >
-          <div className="bg-[#0a0a0b]/95 border border-white/10 backdrop-blur-2xl rounded-2xl p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] text-white relative flex flex-col gap-3">
-            {/* Top Row: Icon, Title & Close */}
+          <div className="bg-[#0B1224]/95 border border-white/10 backdrop-blur-xl rounded-2xl p-4 shadow-2xl text-white flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 bg-[#ff5500]/10 border border-[#ff5500]/30 rounded-lg text-[#ff5500]">
-                  <Cookie className="w-4 h-4" />
+                <div className="p-1.5 bg-[#D4AF37]/15 border border-[#D4AF37]/30 rounded-lg text-[#F5C451]">
+                  <Cookie className="w-3.5 h-3.5" />
                 </div>
-                <h4 className="font-black text-xs uppercase tracking-wider text-white">
-                  Cookie & Privacy
-                </h4>
+                <h4 className="font-bold text-xs text-white">Cookie &amp; Privacy</h4>
               </div>
               <button
                 onClick={handleDecline}
-                className="text-gray-500 hover:text-white p-1 rounded-md hover:bg-white/10 transition-colors"
+                className="text-slate-400 hover:text-white p-1 rounded-md hover:bg-white/10 transition-colors cursor-pointer"
                 aria-label="Close cookie consent banner"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            {/* Minimal Description */}
-            <p className="text-[11px] text-gray-400 font-medium leading-relaxed">
-              We use essential storage & telemetry to keep auction bids synced in real-time.{' '}
-              <Link to="/privacy" className="text-gray-300 underline hover:text-[#ff5500] transition-colors">
+            <p className="text-xs text-slate-400 leading-relaxed">
+              We use essential storage to keep auction bids synced in real time.{' '}
+              <Link to="/privacy" className="text-slate-200 underline hover:text-[#F5C451] transition-colors">
                 Privacy Policy
               </Link>
             </p>
 
-            {/* Action Buttons */}
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 onClick={handleDecline}
-                className="px-3 py-1.5 rounded-xl border border-white/10 text-gray-400 hover:text-white hover:bg-white/5 transition-all text-[11px] font-bold uppercase tracking-wider"
+                className="px-3 py-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition-colors text-xs font-semibold cursor-pointer"
               >
                 Decline
               </button>
               <button
                 onClick={handleAccept}
-                className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#ff5500] to-[#ff8c00] text-white text-[11px] font-black uppercase tracking-widest hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-1 shadow-[0_4px_15px_rgba(255,85,0,0.25)]"
+                className="px-4 py-1.5 rounded-lg bg-[#D4AF37] hover:bg-[#F5C451] text-[#060B19] text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" /> Accept
               </button>
