@@ -37,7 +37,7 @@ const AuctionNavbar = ({
 
   return (
     <>
-      <header className="w-full h-14 bg-[#060B19]/90 backdrop-blur-xl border-b border-white/[0.08] flex items-center justify-between px-3 sm:px-6 z-50 shrink-0 gap-2">
+      <header className="w-full h-14 bg-[#060B19]/65 backdrop-blur-2xl border-b border-white/[0.08] flex items-center justify-between px-3 sm:px-6 z-50 shrink-0 gap-2">
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             onClick={copyRoomId}

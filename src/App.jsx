@@ -43,7 +43,7 @@ function App() {
         <ConnectionAlertProvider>
           <AuthProvider>
             <AuctionProvider>
-              <div className="min-h-screen bg-[#060B19] text-[#F8FAFC] selection:bg-[#D4AF37]/30 selection:text-white">
+              <div className="min-h-screen bg-transparent text-[#F8FAFC] selection:bg-[#D4AF37]/30 selection:text-white">
                 {/* Modals are not needed on first paint — lazy load them */}
                 <Suspense fallback={null}>
                   <ConnectionAlertModal />

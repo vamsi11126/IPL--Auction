@@ -247,7 +247,7 @@ const AuctionSummary = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#060B19] text-[#F8FAFC] font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-[#F8FAFC] font-sans overflow-x-hidden">
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         {/* Header */}
         <header className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-6">

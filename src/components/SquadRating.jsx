@@ -86,7 +86,7 @@ const SquadRating = ({ roomTeams = [], currentAuction }) => {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.04 }}
-              className={`w-full rounded-2xl bg-[#0B1224] border transition-all relative overflow-hidden group ${
+              className={`w-full rounded-2xl ipl-glass transition-all relative overflow-hidden group ${
                 team.isDisqualified
                   ? 'border-red-900/40 opacity-75'
                   : idx === 0

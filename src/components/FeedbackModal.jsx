@@ -103,7 +103,7 @@ const FeedbackModal = () => {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="relative w-full max-w-[390px] bg-[#0B1224] border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+              className="relative w-full max-w-[390px] ipl-glass rounded-2xl overflow-hidden shadow-2xl"
             >
               <button
                 onClick={handleClose}

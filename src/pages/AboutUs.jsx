@@ -72,7 +72,7 @@ const AboutUs = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#060B19] text-[#F8FAFC] font-sans flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#F8FAFC] font-sans flex flex-col">
       <Navbar />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 flex flex-col lg:flex-row gap-10 lg:gap-16 items-start w-full flex-1">

@@ -67,7 +67,7 @@ function AlertDialog({ problem }) {
         aria-describedby="connection-alert-body"
         className="relative flex max-h-[100dvh] w-full flex-col sm:max-h-[calc(100dvh_-_2rem)] sm:max-w-md"
       >
-        <div className="relative flex min-h-0 flex-col overflow-hidden rounded-t-2xl border border-white/10 bg-[#0B1224] shadow-2xl sm:rounded-2xl">
+        <div className="relative flex min-h-0 flex-col overflow-hidden rounded-t-2xl ipl-glass shadow-2xl sm:rounded-2xl">
           <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4 pt-6 text-left">
             <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#F5C451] bg-[#D4AF37]/10 border border-[#D4AF37]/25 px-2.5 py-0.5 rounded-full mb-2">
               {copy.badge}

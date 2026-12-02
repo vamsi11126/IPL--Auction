@@ -12,21 +12,21 @@ const Footer = () => {
     user.email.trim().toLowerCase() === import.meta.env.VITE_ADMIN_EMAIL?.trim().toLowerCase();
 
   return (
-    <footer className="mt-20 w-full border-t border-white/[0.07] bg-[#060B19]/90 relative z-10">
+    <footer className="mt-20 w-full border-t border-white/[0.08] bg-[#060B19]/60 backdrop-blur-xl relative z-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/10 text-[#D4AF37]">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#D4AF37] backdrop-blur-md">
             <Gavel size={13} />
           </div>
           <p className="text-xs text-slate-400">
-            © {currentYear} CrickAuction. Concept crafted by{' '}
+            © {currentYear} CrickAuction • Built by{' '}
             <a
-              href="https://ershaurya.dev"
+              href="https://github.com/vamsi11126"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-slate-200 hover:text-[#D4AF37] transition-colors underline underline-offset-4"
+              className="text-slate-200 hover:text-[#F5C451] transition-colors underline underline-offset-4"
             >
-              Shaurya Upadhyay
+              Vamsi
             </a>
           </p>
         </div>

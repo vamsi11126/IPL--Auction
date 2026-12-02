@@ -74,7 +74,7 @@ const SquadsView = ({
       </div>
 
       {/* Selected Franchise Header */}
-      <div className="bg-[#0B1224] border border-white/[0.08] rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="ipl-glass rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-4 text-center md:text-left">
           <div
             className="w-16 h-16 rounded-xl p-2 shrink-0 flex items-center justify-center"

@@ -533,7 +533,7 @@ const Lobby = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#060B19] flex flex-col font-sans text-white">
+    <div className="min-h-screen bg-transparent flex flex-col font-sans text-white">
       {actionError && (
         <div
           role="alert"
@@ -544,7 +544,7 @@ const Lobby = () => {
       )}
 
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#060B19]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#060B19]/65 backdrop-blur-2xl">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -597,7 +597,7 @@ const Lobby = () => {
 
       {/* Main Content */}
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 py-6 sm:py-8">
-        <div className="rounded-2xl border border-white/[0.08] bg-[#0B1224] grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.07] overflow-hidden shadow-2xl">
+        <div className="rounded-2xl ipl-glass grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08] overflow-hidden shadow-2xl">
           {/* Left Management Column */}
           <div className="lg:col-span-5 p-5 sm:p-6 space-y-6">
             {/* Rules Grid */}

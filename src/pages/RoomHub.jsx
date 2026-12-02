@@ -416,7 +416,7 @@ export default function RoomHub({ initialTab }) {
   const activeFranchise = TEAMS.find((t) => t.id === selectedTeam);
 
   return (
-    <div className="min-h-screen bg-[#060B19] text-[#F8FAFC] flex flex-col font-sans">
+    <div className="min-h-screen bg-transparent text-[#F8FAFC] flex flex-col font-sans">
       <Navbar
         rightSlot={
           <div className="flex items-center gap-2">
@@ -459,7 +459,7 @@ export default function RoomHub({ initialTab }) {
           </div>
 
           {/* Segmented Tab Navigation */}
-          <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#0B1224] p-1 overflow-x-auto">
+          <div className="inline-flex items-center gap-1 rounded-xl ipl-glass-subtle p-1 overflow-x-auto">
             {[
               { id: "new", label: "Create", icon: PlusCircle },
               { id: "join", label: "Join", icon: Hash },
@@ -499,7 +499,7 @@ export default function RoomHub({ initialTab }) {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#0B1224] p-5 sm:p-7 shadow-xl">
+        <div className="rounded-2xl ipl-glass p-5 sm:p-7 shadow-2xl">
           {/* Sign-in Prompt */}
           {!user && (
             <div className="mb-6 p-4 rounded-xl bg-[#101A33]/70 border border-[#D4AF37]/25 flex flex-col sm:flex-row items-center justify-between gap-4">

@@ -19,7 +19,7 @@ export default function QuotaExceededModal() {
 
   return (
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-[#060B19]/90 backdrop-blur-xl font-sans">
-      <div className="relative max-w-md w-full bg-[#0B1224] border border-white/10 rounded-2xl p-6 sm:p-8 text-center shadow-2xl">
+      <div className="relative max-w-md w-full ipl-glass rounded-2xl p-6 sm:p-8 text-center shadow-2xl">
         <div className="inline-flex items-center gap-2 border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#F5C451] px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider mb-4">
           IPL Auction Notice
         </div>

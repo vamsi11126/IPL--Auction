@@ -145,7 +145,7 @@ const PageLoader = ({ isGame = false }) => {
             {TEAMS.map((team) => (
               <div
                 key={team.id}
-                className="rounded-xl border border-white/[0.08] bg-[#0B1224]/85 backdrop-blur-md p-2 flex flex-col items-center justify-center"
+                className="ipl-glass-subtle rounded-xl p-2 flex flex-col items-center justify-center"
               >
                 <div
                   className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center p-1 mb-1"
@@ -169,7 +169,7 @@ const PageLoader = ({ isGame = false }) => {
         {/* Bottom Bar & Tip */}
         <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col gap-5">
           <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4">
-            <div className="max-w-xl bg-[#0B1224]/90 border border-white/[0.08] border-l-2 border-l-[#D4AF37] p-4 rounded-xl backdrop-blur-md">
+            <div className="max-w-xl ipl-glass border-l-2 border-l-[#D4AF37] p-4 rounded-xl">
               <span className="text-[10px] font-bold tracking-[0.18em] text-[#D4AF37] uppercase block mb-1">
                 Match Briefing
               </span>
@@ -186,7 +186,7 @@ const PageLoader = ({ isGame = false }) => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0, y: -6 }}
-                    className="flex items-center gap-3 bg-[#0B1224] border border-white/[0.08] px-4 py-2.5 rounded-xl"
+                    className="flex items-center gap-3 ipl-glass px-4 py-2.5 rounded-xl"
                   >
                     <span className="text-xs font-semibold text-slate-300 tracking-wide">
                       Preparing Arena

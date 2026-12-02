@@ -37,7 +37,7 @@ const ConfirmDialog = ({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative w-full max-w-sm bg-[#0B1224] border border-white/10 rounded-2xl p-6 shadow-2xl"
+        className="relative w-full max-w-sm ipl-glass rounded-2xl p-6 shadow-2xl"
       >
         <button
           type="button"

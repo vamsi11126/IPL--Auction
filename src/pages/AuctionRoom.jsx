@@ -797,7 +797,7 @@ const AuctionRoom = () => {
   }
 
   return (
-    <div className="h-screen-safe bg-[#060B19] text-white flex flex-col items-center overflow-hidden font-sans">
+    <div className="h-screen-safe bg-transparent text-white flex flex-col items-center overflow-hidden font-sans">
       <AuctionNavbar
         id={id}
         copied={copied}
@@ -877,7 +877,7 @@ const AuctionRoom = () => {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
-            className="fixed top-16 right-4 z-[100] bg-[#0B1224] border border-white/10 p-5 rounded-2xl shadow-2xl w-80"
+            className="fixed top-16 right-4 z-[100] ipl-glass p-5 rounded-2xl shadow-2xl w-80"
           >
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.08]">
               <span className="text-xs font-bold text-white">Audio & Voice Settings</span>

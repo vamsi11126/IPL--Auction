@@ -28,7 +28,7 @@ const HostDeskDrawer = ({
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
         transition={{ type: 'spring', damping: 28, stiffness: 240 }}
-        className="w-full max-w-md bg-[#0B1224] border-l border-white/10 h-full flex flex-col p-6 shadow-2xl overflow-y-auto custom-scrollbar"
+        className="w-full max-w-md ipl-glass border-l border-white/15 h-full flex flex-col p-6 shadow-2xl overflow-y-auto custom-scrollbar"
       >
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-6 shrink-0">
           <div className="flex items-center gap-2.5">

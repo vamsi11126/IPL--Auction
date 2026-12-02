@@ -240,7 +240,7 @@ const GameGuide = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#060B19] text-[#F8FAFC] font-sans flex flex-col">
+    <div className="min-h-screen bg-transparent text-[#F8FAFC] font-sans flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}

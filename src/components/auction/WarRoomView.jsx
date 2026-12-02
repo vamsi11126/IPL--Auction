@@ -36,7 +36,7 @@ const WarRoomView = ({ messages, roomId }) => {
         </button>
       </div>
 
-      <div className="flex-1 min-h-0 bg-[#0B1224] border border-white/[0.08] rounded-2xl overflow-hidden flex flex-col p-3 sm:p-4">
+      <div className="flex-1 min-h-0 ipl-glass rounded-2xl overflow-hidden flex flex-col p-3 sm:p-4">
         <AnimatePresence mode="wait">
           {subTab === 'activity' ? (
             <motion.div

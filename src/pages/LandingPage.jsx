@@ -126,7 +126,7 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#060B19] text-[#F8FAFC] flex flex-col font-sans">
+    <div className="min-h-screen bg-transparent text-[#F8FAFC] flex flex-col font-sans relative">
       <Navbar />
 
       {/* ── HERO SECTION WITH STADIUM BACKDROP ── */}
@@ -185,7 +185,7 @@ export default function LandingPage() {
             {/* Inline Quick-Join Code Bar */}
             <form
               onSubmit={handleQuickJoin}
-              className="max-w-md flex items-center gap-2 rounded-xl bg-[#0B1224]/90 border border-white/10 p-1.5 focus-within:border-[#D4AF37]/50 transition-colors"
+              className="max-w-md flex items-center gap-2 rounded-xl ipl-glass p-1.5 focus-within:border-[#D4AF37]/50 transition-colors"
             >
               <input
                 type="text"
@@ -226,7 +226,7 @@ export default function LandingPage() {
 
           {/* Right Minimal Visual Stage Card */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-white/10 bg-[#0B1224]/90 overflow-hidden shadow-2xl">
+            <div className="rounded-2xl ipl-glass overflow-hidden shadow-2xl">
               <div className="relative aspect-[16/10] overflow-hidden bg-[#060B19]">
                 <img
                   src="/images/auction-gavel.jpg"
@@ -284,7 +284,7 @@ export default function LandingPage() {
           {TEAMS.map((team) => (
             <div
               key={team.id}
-              className="group rounded-xl border border-white/[0.07] bg-[#0B1224] hover:border-[#D4AF37]/40 p-2.5 flex flex-col items-center justify-center text-center transition-all"
+              className="group rounded-xl ipl-glass-subtle hover:border-[#D4AF37]/40 p-2.5 flex flex-col items-center justify-center text-center transition-all"
             >
               <div
                 className="w-10 h-10 rounded-lg flex items-center justify-center p-1.5 mb-2 transition-transform group-hover:scale-105"
@@ -328,11 +328,11 @@ export default function LandingPage() {
             return (
               <div
                 key={i}
-                className="rounded-2xl border border-white/[0.07] bg-[#0B1224] hover:border-[#D4AF37]/30 p-6 transition-all flex flex-col justify-between"
+                className="rounded-2xl ipl-glass hover:border-[#D4AF37]/35 p-6 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-[#101A33] border border-white/[0.08] flex items-center justify-center text-[#F5C451]">
+                    <div className="w-10 h-10 rounded-xl ipl-glass-subtle flex items-center justify-center text-[#F5C451]">
                       <Icon size={18} />
                     </div>
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 border border-white/[0.08] px-2.5 py-0.5 rounded-full">
@@ -350,7 +350,7 @@ export default function LandingPage() {
 
       {/* ── TROPHY SHOWCASE & 3-STEP QUICK START ── */}
       <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-16">
-        <div className="rounded-2xl border border-white/[0.08] bg-[#0B1224] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="rounded-2xl ipl-glass overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-5 relative min-h-[220px] bg-[#060B19]">
             <img
               src="/images/trophy-stage.jpg"

@@ -22,7 +22,7 @@ export default function NotFound() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
-          className="max-w-md w-full bg-[#0B1224] border border-white/[0.08] rounded-2xl p-8 text-center shadow-2xl"
+          className="max-w-md w-full ipl-glass rounded-2xl p-8 text-center shadow-2xl"
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-500/10 border border-red-500/25 text-red-400 font-semibold text-[11px] uppercase tracking-wider mb-6">
             <Trophy className="w-3.5 h-3.5 text-[#D4AF37]" /> Out of Bounds
