@@ -11,11 +11,30 @@ import {
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { buildBreadcrumbSchema, buildCanonicalUrl } from '../lib/seo';
+
+const ABOUT_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      url: buildCanonicalUrl('/about'),
+      name: 'About Us | CrickAuction — The Premier IPL Auction Simulator',
+      inLanguage: 'en',
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'About CrickAuction', path: '/about' },
+    ]),
+  ],
+};
 
 const AboutUs = () => {
   useDocumentTitle(
     'About Us | CrickAuction — The Premier IPL Auction Simulator',
-    'Learn about CrickAuction, our platform mission, AI bot valuation engine, local hotspot technology, and engineering standards.'
+    'Learn about CrickAuction, our platform mission, AI bot valuation engine, local hotspot technology, and engineering standards.',
+    false,
+    { canonicalPath: '/about', schema: ABOUT_SCHEMA }
   );
 
   useEffect(() => {

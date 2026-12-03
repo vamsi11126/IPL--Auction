@@ -25,11 +25,87 @@ import {
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import { buildCanonicalUrl } from "../lib/seo";
+
+const LANDING_FAQS = [
+  {
+    q: "How do I host or play an IPL Mega Auction online?",
+    a: "Open the Auction Room Hub, create a public or private room, pick one of the 10 IPL franchises, and share the 6-character room code with friends—or click Fill Bots to play solo against autonomous AI managers.",
+  },
+  {
+    q: "What are the purse, squad size, and overseas player rules?",
+    a: "Each franchise starts with a ₹120 Cr salary cap, builds an 18–25 player squad, and is capped at 8 overseas players in the squad (4 in the Playing XI). Bid increments are +₹20L below ₹5 Cr and +₹25L at or above ₹5 Cr.",
+  },
+  {
+    q: "Can we play together offline over mobile hotspot?",
+    a: "Yes. Choose Hotspot / Wi-Fi Mode to generate a HOTSPOT-XXXX code and sync bids across devices on the same hotspot or local Wi-Fi at sub-5ms latency with zero cloud limits.",
+  },
+  {
+    q: "Is CrickAuction free to use?",
+    a: "Yes. CrickAuction is 100% free with unlimited rooms, all 289 IPL players, Squad Strength Index analytics, and downloadable high-resolution squad cards.",
+  },
+];
+
+const LANDING_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${buildCanonicalUrl("/") }#webpage`,
+      url: buildCanonicalUrl("/"),
+      name: "CrickAuction — IPL Auction Simulator & Live Mega Auction 2026",
+      isPartOf: { "@id": `${buildCanonicalUrl("/")}#website` },
+      about: { "@id": `${buildCanonicalUrl("/")}#app` },
+      inLanguage: "en",
+    },
+    {
+      "@type": "HowTo",
+      name: "How to Play IPL Mega Auction on CrickAuction",
+      description:
+        "Host a live multiplayer or solo AI IPL Mega Auction in 3 steps.",
+      totalTime: "PT2M",
+      step: [
+        {
+          "@type": "HowToStep",
+          position: 1,
+          name: "Create or Join Room",
+          text: "Spin up a public or private room in one tap, or host locally over mobile hotspot.",
+          url: buildCanonicalUrl("/rooms"),
+        },
+        {
+          "@type": "HowToStep",
+          position: 2,
+          name: "Claim Your Franchise",
+          text: "Select CSK, MI, RCB, or any of the 10 IPL franchises and lock in retentions or fill empty seats with AI bots.",
+        },
+        {
+          "@type": "HowToStep",
+          position: 3,
+          name: "Bid & Build Your XI",
+          text: "Outbid rivals under the hammer with ₹120 Cr purse discipline and inspect your final Championship Squad Strength Index.",
+        },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: LANDING_FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
 
 export default function LandingPage() {
   useDocumentTitle(
-    "IPL Auction Simulator & Game | Live IPL Mega Auction 2026",
-    "Play the ultimate multiplayer IPL Auction Simulator online. Host live IPL Mega Auctions with friends, manage purse budgets, bid on top T20 players, and build championship squads!",
+    "CrickAuction — IPL Auction Simulator & Live Mega Auction 2026",
+    "Play the ultimate multiplayer IPL Auction Simulator online or over mobile hotspot. Manage a ₹120 Cr purse, bid on 289 IPL players with friends or AI managers, and build your championship XI.",
+    false,
+    { canonicalPath: "/", schema: LANDING_SCHEMA },
   );
 
   const navigate = useNavigate();
@@ -133,6 +209,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-transparent text-[#F8FAFC] flex flex-col font-sans relative">
       <Navbar />
 
+      <main className="flex-1">
       {/* ── HERO SECTION WITH STADIUM BACKDROP ── */}
       <section className="relative overflow-hidden border-b border-white/[0.06]">
         {/* Atmospheric Stadium Photo */}
@@ -382,9 +459,9 @@ export default function LandingPage() {
                 <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
                   Quick Start
                 </span>
-                <h3 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-white mt-1">
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-white mt-1">
                   From Lobby to Championship in 3 Steps
-                </h3>
+                </h2>
                 <p className="text-xs sm:text-sm text-slate-400 mt-1">
                   Create a room, claim your franchise, and compete in real time or over local hotspot.
                 </p>
@@ -409,7 +486,7 @@ export default function LandingPage() {
                     <span className="font-mono text-xs font-bold text-[#D4AF37] block mb-1.5">
                       {s.num}
                     </span>
-                    <h4 className="text-xs font-bold text-white mb-1">{s.title}</h4>
+                    <h3 className="text-xs font-bold text-white mb-1">{s.title}</h3>
                     <p className="text-[11px] text-slate-400 leading-relaxed">{s.desc}</p>
                   </div>
                 ))}
@@ -442,6 +519,39 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* ── QUICK ANSWERS (SEO & AI SEARCH) ── */}
+      <section className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
+              Quick Answers
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white mt-1">
+              IPL Auction Rules &amp; Simulator FAQ
+            </h2>
+          </div>
+          <Link
+            to="/guide"
+            className="text-xs font-semibold text-[#F5C451] hover:text-white transition-colors underline underline-offset-4"
+          >
+            View full rulebook &amp; playbooks →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {LANDING_FAQS.map((item) => (
+            <article
+              key={item.q}
+              className="rounded-2xl ipl-glass p-5 flex flex-col gap-2"
+            >
+              <h3 className="text-sm font-bold text-white">{item.q}</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">{item.a}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      </main>
 
       <Footer />
     </div>

@@ -2,9 +2,31 @@ import React, { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { buildBreadcrumbSchema, buildCanonicalUrl } from '../lib/seo';
+
+const PRIVACY_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      url: buildCanonicalUrl('/privacy'),
+      name: 'Privacy Policy | CrickAuction',
+      inLanguage: 'en',
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Privacy Policy', path: '/privacy' },
+    ]),
+  ],
+};
 
 const PrivacyPolicy = () => {
-  useDocumentTitle('Privacy Policy | CrickAuction', 'Privacy Policy for CrickAuction.');
+  useDocumentTitle(
+    'Privacy Policy | CrickAuction',
+    'Privacy Policy for CrickAuction.',
+    false,
+    { canonicalPath: '/privacy', schema: PRIVACY_SCHEMA }
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);

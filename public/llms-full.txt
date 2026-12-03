@@ -1,0 +1,75 @@
+# CrickAuction — Complete Reference for AI & Search Engines
+
+Canonical URL: https://cricker-auction.vercel.app/
+Sitemap: https://cricker-auction.vercel.app/sitemap.xml
+Category: Real-Time Multiplayer Cricket Strategy & IPL Auction Simulator Web Application
+Cost: 100% Free to play (no paywalls or real-money wagering)
+
+## What is CrickAuction?
+
+CrickAuction is a browser-based, real-time multiplayer simulation of the Indian Premier League (IPL) Mega Auction. Friends or solo players select from the 10 IPL franchises, manage a ₹120.00 Crore salary cap, bid live under a synchronized countdown timer across a 289-player pool, and build an 18–25 player squad evaluated by a built-in Squad Strength Index.
+
+## Official 10 IPL Franchises Supported
+
+1. Chennai Super Kings (CSK)
+2. Mumbai Indians (MI)
+3. Royal Challengers Bengaluru (RCB)
+4. Kolkata Knight Riders (KKR)
+5. Delhi Capitals (DC)
+6. Punjab Kings (PBKS)
+7. Rajasthan Royals (RR)
+8. Sunrisers Hyderabad (SRH)
+9. Gujarat Titans (GT)
+10. Lucknow Super Giants (LSG)
+
+## Auction Formats & Game Modes
+
+- **Mega Auction**: Official IPL format supporting up to 6 player retentions from previous rosters with slab deductions from the ₹120.0 Cr purse. Live bidding fills remaining squad slots.
+- **Mini Auction**: Teams release unwanted players into the auction pool and bid with their remaining purse from ₹120.0 Cr.
+- **Sprint (8 Teams)**: Capped at 8 franchises starting fresh with ₹120.0 Cr purse and unassigned player pool.
+- **Sprint (5 Teams)**: Fast-paced 5-franchise format for smaller friend groups with unassigned player pool.
+
+## Purse, Roster & Bidding Rules
+
+- **Purse Cap**: ₹120.00 Crore per franchise in standard Mega/Mini/Sprint modes (60 Cr in 11-player Classic, 30 Cr in 5-player Mini Sprint).
+- **Squad Size**: Minimum 18 players, maximum 25 players per franchise.
+- **Overseas Player Cap**: Maximum 8 overseas players per 25-man squad; maximum 4 overseas players in a Playing XI.
+- **Paddle Bid Increments**:
+  - Below ₹5.00 Crore: +₹20 Lakhs (+₹0.20 Cr) per bid
+  - ₹5.00 Crore and above: +₹25 Lakhs (+₹0.25 Cr) per bid
+- **Clock Synchronization**: Universal server clock offset calibration ensures all participants see identical countdown timers.
+
+## Autonomous AI Bot Engine
+
+Solo players or incomplete lobbies can click "Fill Bots" to populate empty franchises with AI managers. The bot engine:
+- Values players by T20 impact rating, auction set tier (Marquee, Capped Indian, Overseas Specialist, Uncapped), and franchise role needs.
+- Reserves mandatory minimum purse per remaining unfilled squad slot so bots never go bankrupt before reaching minimum squad size.
+- Uses realistic reaction delays (1.2s–3.8s) and occasional clutch bids near countdown expiry.
+- Enforces the 8-overseas cap and Playing XI balance (top-order, wicketkeeper, spin spine, pace battery).
+
+## Offline / Hotspot LAN Mode
+
+CrickAuction includes a zero-cloud local network bridge (`HOTSPOT-XXXX` room codes) that lets players connected to the same phone hotspot or Wi-Fi router play together with sub-5ms latency and zero Firebase/cloud quota usage.
+
+## Frequently Asked Questions (FAQ)
+
+### What is the purse budget for each franchise in CrickAuction?
+Each franchise starts with ₹120.00 Crore under IPL 2026 Mega Auction rules (scaled to ₹60.00 Cr for 11-Player Classic and ₹30.00 Cr for 5-Player Mini Sprint).
+
+### Can I play CrickAuction solo without friends?
+Yes. Create a room, claim your franchise, and tap "Fill Bots" in the lobby to compete against autonomous AI franchise managers.
+
+### Does CrickAuction work offline or on mobile hotspot?
+Yes. Selecting Hotspot Wi-Fi mode generates a `HOTSPOT-XXXX` room code synchronized over the local network bridge with sub-5ms latency.
+
+### Is CrickAuction free and affiliated with the BCCI or IPL?
+CrickAuction is 100% free with zero paywalls or real-money betting. It is an independent fan-created simulation project and is not affiliated with, endorsed by, or sponsored by the BCCI, IPL, or any official franchise.
+
+## Public URLs
+
+- Home: https://cricker-auction.vercel.app/
+- Create / Join Rooms: https://cricker-auction.vercel.app/rooms
+- Game Guide & Rules: https://cricker-auction.vercel.app/guide
+- About Us: https://cricker-auction.vercel.app/about
+- Privacy Policy: https://cricker-auction.vercel.app/privacy
+- Terms of Service: https://cricker-auction.vercel.app/terms

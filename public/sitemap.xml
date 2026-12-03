@@ -1,34 +1,58 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Update these URLs with your own domain when you deploy -->
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
-    <loc>https://your-domain.com/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <loc>https://cricker-auction.vercel.app/</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://cricker-auction.vercel.app/og-image.png</image:loc>
+      <image:title>CrickAuction — Live Multiplayer IPL Auction Simulator</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://cricker-auction.vercel.app/images/hero-stadium.jpg</image:loc>
+      <image:title>Floodlit IPL Cricket Stadium Auction Arena</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://cricker-auction.vercel.app/images/auction-gavel.jpg</image:loc>
+      <image:title>IPL Mega Auction Gavel</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://cricker-auction.vercel.app/images/trophy-stage.jpg</image:loc>
+      <image:title>IPL Championship Trophy</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://your-domain.com/guide</loc>
-    <lastmod>2026-11-07</lastmod>
+    <loc>https://cricker-auction.vercel.app/rooms</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://cricker-auction.vercel.app/guide</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/about</loc>
-    <lastmod>2026-11-07</lastmod>
+    <loc>https://cricker-auction.vercel.app/about</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/privacy</loc>
-    <lastmod>2026-11-07</lastmod>
+    <loc>https://cricker-auction.vercel.app/privacy</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://your-domain.com/terms</loc>
-    <lastmod>2026-11-07</lastmod>
+    <loc>https://cricker-auction.vercel.app/terms</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.4</priority>
   </url>
 </urlset>

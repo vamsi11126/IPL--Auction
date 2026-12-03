@@ -82,7 +82,8 @@ function ToggleSwitch({ checked, onChange, label, description }) {
 export default function Settings() {
   useDocumentTitle(
     'User Settings & Feedback | CrickAuction',
-    'Manage your CrickAuction manager profile, default franchise, audio & voice preferences, guided tour, and share feedback.'
+    'Manage your CrickAuction manager profile, default franchise, audio & voice preferences, guided tour, and share feedback.',
+    true
   );
 
   const navigate = useNavigate();

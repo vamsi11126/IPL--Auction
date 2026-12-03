@@ -2,9 +2,31 @@ import React, { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { buildBreadcrumbSchema, buildCanonicalUrl } from '../lib/seo';
+
+const TERMS_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      url: buildCanonicalUrl('/terms'),
+      name: 'Terms of Service | CrickAuction',
+      inLanguage: 'en',
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Terms of Service', path: '/terms' },
+    ]),
+  ],
+};
 
 const TermsConditions = () => {
-  useDocumentTitle('Terms of Service | CrickAuction', 'Terms of Service for CrickAuction.');
+  useDocumentTitle(
+    'Terms of Service | CrickAuction',
+    'Terms of Service for CrickAuction.',
+    false,
+    { canonicalPath: '/terms', schema: TERMS_SCHEMA }
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);

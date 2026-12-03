@@ -11,6 +11,7 @@ import {
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+import { buildBreadcrumbSchema, buildCanonicalUrl } from '../lib/seo';
 
 const FAQS = [
   {
@@ -71,10 +72,39 @@ const STRATEGY_PLAYBOOKS = [
   },
 ];
 
+const GUIDE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      url: buildCanonicalUrl('/guide'),
+      name: 'Rulebook & Game Guide | CrickAuction',
+      inLanguage: 'en',
+    },
+    buildBreadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Game Guide & Rulebook', path: '/guide' },
+    ]),
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQS.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
+
 const GameGuide = () => {
   useDocumentTitle(
     'Rulebook & Game Guide | CrickAuction',
-    'Comprehensive IPL Mega Auction 2026 rules, purse mathematics, atomic bidding increments, franchise playbooks, AI bot engine, and offline hotspot mode.'
+    'Comprehensive IPL Mega Auction 2026 rules, purse mathematics, atomic bidding increments, franchise playbooks, AI bot engine, and offline hotspot mode.',
+    false,
+    { canonicalPath: '/guide', schema: GUIDE_SCHEMA }
   );
 
   useEffect(() => {
@@ -226,26 +256,8 @@ const GameGuide = () => {
     },
   ];
 
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQS.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.a,
-      },
-    })),
-  };
-
   return (
     <div className="min-h-screen bg-transparent text-[#F8FAFC] font-sans flex flex-col">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
       <Navbar />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 flex flex-col lg:flex-row gap-10 lg:gap-16 items-start w-full flex-1">

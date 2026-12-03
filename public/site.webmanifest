@@ -1,0 +1,26 @@
+{
+  "name": "CrickAuction — IPL Auction Simulator",
+  "short_name": "CrickAuction",
+  "description": "Real-time multiplayer IPL Mega Auction simulator. Host live auctions with friends or AI bots, manage a ₹120 Cr purse, and build your championship XI.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#060B19",
+  "theme_color": "#060B19",
+  "orientation": "any",
+  "categories": ["games", "sports", "entertainment"],
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

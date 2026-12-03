@@ -55,16 +55,35 @@ import LocalPlayRoadmap from "../components/LocalPlayRoadmap";
 import Footer from "../components/Footer";
 import ServerSwitcher from "../components/ServerSwitcher";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import { buildBreadcrumbSchema, buildCanonicalUrl } from "../lib/seo";
 import {
   computeTeamSpent,
   formatCrores,
   toFiniteNumber,
 } from "../lib/auctionDisplay";
 
+const ROOM_HUB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      url: buildCanonicalUrl("/rooms"),
+      name: "Auction Room Hub | Create, Join & Host IPL 2026 Auctions",
+      inLanguage: "en",
+    },
+    buildBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Auction Room Hub", path: "/rooms" },
+    ]),
+  ],
+};
+
 export default function RoomHub({ initialTab }) {
   useDocumentTitle(
     "Auction Room Hub | Create, Join & Host IPL 2026 Auctions",
     "Create or join real-time multiplayer IPL Mega Auction rooms. Play online or offline over local hotspot, manage franchises, and bid on elite players.",
+    false,
+    { canonicalPath: "/rooms", schema: ROOM_HUB_SCHEMA },
   );
 
   const [searchParams, setSearchParams] = useSearchParams();
