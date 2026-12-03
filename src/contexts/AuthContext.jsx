@@ -114,6 +114,19 @@ export const AuthProvider = ({ children }) => {
     return result.user;
   };
 
+  const updateDisplayName = async (newName) => {
+    const trimmed = typeof newName === 'string' ? newName.trim() : '';
+    if (!trimmed) {
+      throw new Error('Manager name cannot be empty.');
+    }
+    if (!auth.currentUser) {
+      throw new Error('Please sign in first to update your manager name.');
+    }
+    await updateProfile(auth.currentUser, { displayName: trimmed });
+    setUser((prev) => ({ ...(prev || auth.currentUser), displayName: trimmed }));
+    return trimmed;
+  };
+
   const logout = () => signOut(auth);
 
   const value = {
@@ -121,6 +134,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     loginWithGoogle,
     loginAsGuest,
+    updateDisplayName,
     logout
   };
 

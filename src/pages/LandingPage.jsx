@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useAuction } from "../contexts/AuctionContext";
+import { useGuidedTour } from "../contexts/GuidedTourContext";
+import { TOUR_MODES } from "../lib/guidedTourSteps";
 import { normalizeRoomCode, isHotspotRoomCode } from "../lib/roomCodes";
 import { withServerParam } from "../lib/auctionServers";
 import { TEAMS } from "../data/teams";
@@ -18,6 +20,7 @@ import {
   PlusCircle,
   Hash,
   Gavel,
+  Compass,
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -32,6 +35,7 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { joinRoomDb } = useAuction();
+  const { startTour } = useGuidedTour();
   const [quickCode, setQuickCode] = useState("");
   const [quickCodeError, setQuickCodeError] = useState("");
   const [isJoining, setIsJoining] = useState(false);
@@ -167,6 +171,7 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1 max-w-md">
               <Link
                 to="/rooms?tab=new"
+                data-tour="landing-create-cta"
                 className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] hover:bg-[#F5C451] text-[#060B19] font-bold text-xs sm:text-sm uppercase tracking-wider px-6 py-3.5 transition-all active:scale-[0.98]"
               >
                 <PlusCircle size={16} />
@@ -175,6 +180,7 @@ export default function LandingPage() {
 
               <Link
                 to="/rooms?tab=join"
+                data-tour="landing-join-cta"
                 className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1224]/90 hover:bg-[#101A33] border border-white/15 hover:border-[#D4AF37]/40 text-white font-bold text-xs sm:text-sm uppercase tracking-wider px-6 py-3.5 transition-all active:scale-[0.98]"
               >
                 <Hash size={16} className="text-[#D4AF37]" />
@@ -185,6 +191,7 @@ export default function LandingPage() {
             {/* Inline Quick-Join Code Bar */}
             <form
               onSubmit={handleQuickJoin}
+              data-tour="landing-quick-join"
               className="max-w-md flex items-center gap-2 rounded-xl ipl-glass p-1.5 focus-within:border-[#D4AF37]/50 transition-colors"
             >
               <input
@@ -221,6 +228,14 @@ export default function LandingPage() {
                 <Radio size={13} className="text-emerald-400" />
                 Cloud & Hotspot
               </span>
+              <button
+                type="button"
+                onClick={() => startTour(TOUR_MODES.FULL)}
+                className="inline-flex items-center gap-1.5 text-[#F5C451] hover:text-white font-semibold transition-colors cursor-pointer"
+              >
+                <Compass size={13} />
+                <span className="underline underline-offset-4">Take Guided Tour</span>
+              </button>
             </div>
           </div>
 
@@ -409,6 +424,14 @@ export default function LandingPage() {
                 <span>Launch Auction Room</span>
                 <ArrowRight size={14} />
               </Link>
+              <button
+                type="button"
+                onClick={() => startTour(TOUR_MODES.FULL)}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/35 hover:border-[#D4AF37]/60 bg-[#D4AF37]/10 px-5 py-3 text-xs font-semibold text-[#F5C451] transition-all cursor-pointer"
+              >
+                <Compass size={14} />
+                <span>Interactive Tour</span>
+              </button>
               <Link
                 to="/guide"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/10 hover:border-white/25 bg-white/[0.03] px-5 py-3 text-xs font-semibold text-slate-200 transition-all"

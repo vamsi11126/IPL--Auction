@@ -38,6 +38,12 @@ const Footer = () => {
           <Link to="/guide" className="hover:text-white transition-colors">
             Game Guide
           </Link>
+          <Link to="/settings" className="hover:text-white transition-colors">
+            Settings
+          </Link>
+          <Link to="/settings?tab=feedback" className="hover:text-white transition-colors">
+            Feedback
+          </Link>
           <Link to="/privacy" className="hover:text-white transition-colors">
             Privacy
           </Link>

@@ -6,6 +6,7 @@ import { ShieldAlert, AlertCircle, X, Gavel } from 'lucide-react';
 
 import { useAuction } from '../contexts/AuctionContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useUserSettings } from '../contexts/UserSettingsContext';
 import { IPL_PLAYERS } from '../data/players';
 import { TEAMS } from '../data/teams';
 import PageLoader from '../components/PageLoader';
@@ -58,6 +59,7 @@ const AuctionRoom = () => {
     getSyncedTime,
   } = useAuction();
   const { user } = useAuth();
+  const { settings, updateSettings } = useUserSettings();
 
   const [activeScreen, setActiveScreen] = useState('arena');
   const [selectedTeamId, setSelectedTeamId] = useState('CSK');
@@ -208,11 +210,14 @@ const AuctionRoom = () => {
     return IPL_PLAYERS.find((p) => p.id === displayAuctionState?.playerId) || IPL_PLAYERS[0];
   }, [displayAuctionState?.playerId]);
 
-  const [isTtsEnabled, setIsTtsEnabled] = useState(true);
-  const [ttsSpeed, setTtsSpeed] = useState(1.1);
+  const isTtsEnabled = settings.ttsEnabled;
+  const setIsTtsEnabled = (val) => updateSettings({ ttsEnabled: Boolean(val) });
+  const ttsSpeed = settings.ttsSpeed;
+  const setTtsSpeed = (val) => updateSettings({ ttsSpeed: val });
   const [ttsPitch] = useState(1.05);
   const [availableVoices, setAvailableVoices] = useState([]);
-  const [selectedVoiceName, setSelectedVoiceName] = useState('');
+  const selectedVoiceName = settings.ttsVoiceName;
+  const setSelectedVoiceName = (val) => updateSettings({ ttsVoiceName: val });
 
   const lastSpokenPlayerIdRef = useRef(null);
   const lastSpokenBidRef = useRef(0);
@@ -488,7 +493,7 @@ const AuctionRoom = () => {
 
   const audioCtxRef = useRef(null);
   const playBeep = (freq = 440, duration = 0.1) => {
-    if (displayAuctionState?.status === 'paused') return;
+    if (!settings.soundEffectsEnabled || displayAuctionState?.status === 'paused') return;
     try {
       if (!audioCtxRef.current) {
         audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
@@ -520,15 +525,17 @@ const AuctionRoom = () => {
       if (lastHandledSoundStatusRef.current !== key) {
         lastHandledSoundStatusRef.current = key;
         const teamId = displayAuctionState?.highBidderTeamId;
-        const end = Date.now() + 2500;
-        const frame = () => {
-          confetti({ particleCount: 2, angle: 60, spread: 55, origin: { x: 0, y: 0.6 } });
-          confetti({ particleCount: 2, angle: 120, spread: 55, origin: { x: 1, y: 0.6 } });
-          if (Date.now() < end) rafId = requestAnimationFrame(frame);
-        };
-        frame();
+        if (settings.confettiEnabled) {
+          const end = Date.now() + 2500;
+          const frame = () => {
+            confetti({ particleCount: 2, angle: 60, spread: 55, origin: { x: 0, y: 0.6 } });
+            confetti({ particleCount: 2, angle: 120, spread: 55, origin: { x: 1, y: 0.6 } });
+            if (Date.now() < end) rafId = requestAnimationFrame(frame);
+          };
+          frame();
+        }
 
-        if (teamId && TEAM_SONGS[teamId.toLowerCase()]) {
+        if (settings.soundEffectsEnabled && teamId && TEAM_SONGS[teamId.toLowerCase()]) {
           if (!celebrationAudioRef.current) celebrationAudioRef.current = new Audio();
           const audio = celebrationAudioRef.current;
           try {
@@ -545,15 +552,17 @@ const AuctionRoom = () => {
       const key = `unsold_${displayAuctionState?.playerId}`;
       if (lastHandledSoundStatusRef.current !== key) {
         lastHandledSoundStatusRef.current = key;
-        if (!celebrationAudioRef.current) celebrationAudioRef.current = new Audio();
-        const audio = celebrationAudioRef.current;
-        try {
-          audio.pause();
-          audio.src = '/unsold1.mpeg';
-          audio.volume = 0.6;
-          audio.play().catch(() => {});
-        } catch {
-          // ignore
+        if (settings.soundEffectsEnabled) {
+          if (!celebrationAudioRef.current) celebrationAudioRef.current = new Audio();
+          const audio = celebrationAudioRef.current;
+          try {
+            audio.pause();
+            audio.src = '/unsold1.mpeg';
+            audio.volume = 0.6;
+            audio.play().catch(() => {});
+          } catch {
+            // ignore
+          }
         }
       }
     } else {
@@ -939,6 +948,40 @@ const AuctionRoom = () => {
                   </select>
                 </div>
               )}
+
+              <div className="pt-2 border-t border-white/[0.08] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-slate-300">Sound Effects &amp; Anthems</span>
+                  <button
+                    onClick={() => updateSettings({ soundEffectsEnabled: !settings.soundEffectsEnabled })}
+                    className={`w-10 h-5 flex items-center rounded-full p-0.5 cursor-pointer transition-colors ${
+                      settings.soundEffectsEnabled ? 'bg-[#D4AF37]' : 'bg-white/15'
+                    }`}
+                  >
+                    <div
+                      className={`w-4 h-4 rounded-full bg-[#060B19] transition-transform ${
+                        settings.soundEffectsEnabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-slate-300">Celebration Confetti</span>
+                  <button
+                    onClick={() => updateSettings({ confettiEnabled: !settings.confettiEnabled })}
+                    className={`w-10 h-5 flex items-center rounded-full p-0.5 cursor-pointer transition-colors ${
+                      settings.confettiEnabled ? 'bg-[#D4AF37]' : 'bg-white/15'
+                    }`}
+                  >
+                    <div
+                      className={`w-4 h-4 rounded-full bg-[#060B19] transition-transform ${
+                        settings.confettiEnabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
             </div>
           </motion.div>
         )}

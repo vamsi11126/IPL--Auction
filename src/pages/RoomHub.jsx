@@ -2,6 +2,9 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useAuction } from "../contexts/AuctionContext";
+import { useUserSettings } from "../contexts/UserSettingsContext";
+import { useGuidedTour } from "../contexts/GuidedTourContext";
+import { TOUR_MODES } from "../lib/guidedTourSteps";
 import {
   getActiveServer,
   getRtdb,
@@ -44,6 +47,7 @@ import {
   LogIn,
   LogOut,
   Search,
+  Compass,
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -67,23 +71,36 @@ export default function RoomHub({ initialTab }) {
   const navigate = useNavigate();
   const { user, loginWithGoogle, loginAsGuest, logout } = useAuth();
   const { createRoom, joinRoomDb } = useAuction();
+  const { settings } = useUserSettings();
+  const { startTour } = useGuidedTour();
 
-  const [activeTab, setActiveTab] = useState(() => {
+  const resolveTabFromParams = useCallback(() => {
     const tabParam = searchParams.get("tab");
     if (tabParam === "join") return "join";
     if (tabParam === "lobbies" || tabParam === "public") return "lobbies";
     if (tabParam === "history") return "history";
+    if (tabParam === "new") return "new";
     if (initialTab) return initialTab;
     return "new";
-  });
+  }, [searchParams, initialTab]);
 
-  const [selectedTeam, setSelectedTeam] = useState("MI");
+  const [activeTab, setActiveTab] = useState(resolveTabFromParams);
+
+  useEffect(() => {
+    setActiveTab(resolveTabFromParams());
+  }, [resolveTabFromParams]);
+
+  const [selectedTeam, setSelectedTeam] = useState(() => settings.defaultTeam || "MI");
   const [hostingType, setHostingType] = useState(() => {
     const mode = searchParams.get("mode");
-    return mode === "hotspot" ? "hotspot" : "cloud";
+    if (mode === "hotspot") return "hotspot";
+    if (mode === "cloud") return "cloud";
+    return settings.defaultHostingType || "cloud";
   });
-  const [auctionType, setAuctionType] = useState("mega");
-  const [isPublicRoom, setIsPublicRoom] = useState(true);
+  const [auctionType, setAuctionType] = useState(() => settings.defaultAuctionType || "mega");
+  const [isPublicRoom, setIsPublicRoom] = useState(() =>
+    typeof settings.defaultIsPublic === "boolean" ? settings.defaultIsPublic : true
+  );
   const [roomCode, setRoomCode] = useState(() => searchParams.get("code") || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -450,9 +467,30 @@ export default function RoomHub({ initialTab }) {
         {/* Page Heading */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
-              Command Center
-            </span>
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
+                Command Center
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  startTour(
+                    activeTab === "join" || activeTab === "lobbies"
+                      ? TOUR_MODES.JOIN
+                      : TOUR_MODES.CREATE
+                  )
+                }
+                className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F5C451] transition-colors cursor-pointer"
+                title="Launch interactive guided tour"
+              >
+                <Compass size={11} />
+                <span>
+                  {activeTab === "join" || activeTab === "lobbies"
+                    ? "Join Tour"
+                    : "Create Tour"}
+                </span>
+              </button>
+            </div>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase text-white mt-0.5">
               Auction Room Hub
             </h1>
@@ -502,7 +540,10 @@ export default function RoomHub({ initialTab }) {
         <div className="rounded-2xl ipl-glass p-5 sm:p-7 shadow-2xl">
           {/* Sign-in Prompt */}
           {!user && (
-            <div className="mb-6 p-4 rounded-xl bg-[#101A33]/70 border border-[#D4AF37]/25 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div
+              data-tour="roomhub-auth"
+              className="mb-6 p-4 rounded-xl bg-[#101A33]/70 border border-[#D4AF37]/25 flex flex-col sm:flex-row items-center justify-between gap-4"
+            >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/30 flex items-center justify-center text-[#F5C451] shrink-0">
                   <LogIn size={18} />
@@ -572,7 +613,7 @@ export default function RoomHub({ initialTab }) {
           {/* TAB 1: CREATE ROOM */}
           {activeTab === "new" && (
             <form onSubmit={handleFormSubmit} className="space-y-6">
-              <div>
+              <div data-tour="create-franchise">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                     1. Select Your Franchise
@@ -620,7 +661,10 @@ export default function RoomHub({ initialTab }) {
               </div>
 
               <div className="space-y-3">
-                <div className="p-4 rounded-xl bg-[#060B19]/60 border border-white/[0.07]">
+                <div
+                  data-tour="create-format"
+                  className="p-4 rounded-xl bg-[#060B19]/60 border border-white/[0.07]"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                       2. Auction Format
@@ -660,7 +704,10 @@ export default function RoomHub({ initialTab }) {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-4 rounded-xl bg-[#060B19]/60 border border-white/[0.07]">
+                  <div
+                    data-tour="create-connection"
+                    className="p-4 rounded-xl bg-[#060B19]/60 border border-white/[0.07]"
+                  >
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2.5">
                       3. Connection Mode
                     </span>
@@ -692,7 +739,10 @@ export default function RoomHub({ initialTab }) {
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#060B19]/60 border border-white/[0.07]">
+                  <div
+                    data-tour="create-visibility"
+                    className="p-4 rounded-xl bg-[#060B19]/60 border border-white/[0.07]"
+                  >
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2.5">
                       4. Room Visibility
                     </span>
@@ -733,6 +783,7 @@ export default function RoomHub({ initialTab }) {
               <button
                 type="submit"
                 disabled={isSubmitting}
+                data-tour="create-launch"
                 className="w-full h-13 rounded-xl bg-[#D4AF37] hover:bg-[#F5C451] active:scale-[0.99] text-[#060B19] font-bold text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
@@ -768,6 +819,7 @@ export default function RoomHub({ initialTab }) {
               <input
                 type="text"
                 maxLength={16}
+                data-tour="join-code-input"
                 placeholder="e.g. 7K2M9P or HOTSPOT-ABCD"
                 value={roomCode}
                 onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
@@ -777,6 +829,7 @@ export default function RoomHub({ initialTab }) {
               <button
                 type="submit"
                 disabled={isSubmitting || !roomCode.trim()}
+                data-tour="join-submit-btn"
                 className="w-full h-12 rounded-xl bg-[#D4AF37] hover:bg-[#F5C451] active:scale-[0.99] text-[#060B19] font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
@@ -798,7 +851,7 @@ export default function RoomHub({ initialTab }) {
 
           {/* TAB 3: PUBLIC LOBBIES */}
           {activeTab === "lobbies" && (
-            <div className="space-y-4">
+            <div className="space-y-4" data-tour="public-lobbies-panel">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="relative w-full sm:w-72">
                   <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />

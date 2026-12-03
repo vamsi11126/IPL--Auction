@@ -1,10 +1,13 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Gavel, ArrowRight } from 'lucide-react';
+import { Gavel, ArrowRight, Settings } from 'lucide-react';
 
 export default function Navbar({ rightSlot = null }) {
   const location = useLocation();
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) =>
+    path === '/settings'
+      ? location.pathname.startsWith('/settings')
+      : location.pathname === path;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#060B19]/65 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
@@ -29,6 +32,7 @@ export default function Navbar({ rightSlot = null }) {
             { to: '/rooms', label: 'Auction Hub' },
             { to: '/guide', label: 'Rulebook' },
             { to: '/about', label: 'About' },
+            { to: '/settings', label: 'Settings' },
           ].map((item) => (
             <Link
               key={item.to}
@@ -62,6 +66,18 @@ export default function Navbar({ rightSlot = null }) {
               </Link>
             </>
           )}
+          <Link
+            to="/settings"
+            aria-label="Settings & Feedback"
+            title="Settings & Feedback"
+            className={`p-2 rounded-xl border transition-colors ${
+              isActive('/settings')
+                ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#F5C451]'
+                : 'border-white/10 bg-[#0B1224] text-slate-300 hover:text-white hover:border-white/25'
+            } ${rightSlot ? '' : 'md:hidden'}`}
+          >
+            <Settings size={15} />
+          </Link>
         </div>
       </div>
     </header>
